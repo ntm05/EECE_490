@@ -1,0 +1,525 @@
+{
+ "code_tasks": [
+  {
+   "signature": "is_palindrome(s)",
+   "description": "Return True if the string s reads the same forwards and backwards, ignoring case and spaces.",
+   "tests": "assert is_palindrome('Never odd or even')\nassert not is_palindrome('Cedrus')\nassert is_palindrome('')"
+  },
+  {
+   "signature": "word_count(text)",
+   "description": "Return a dict mapping each lowercase word in text to its number of occurrences. Words are separated by whitespace.",
+   "tests": "assert word_count('a b a') == {'a': 2, 'b': 1}\nassert word_count('') == {}"
+  },
+  {
+   "signature": "vat(amount, rate=0.11)",
+   "description": "Return the amount including VAT, rounded to 2 decimals. Lebanese VAT rate is 11% by default.",
+   "tests": "assert vat(100) == 111.0\nassert vat(50, 0.2) == 60.0"
+  },
+  {
+   "signature": "fizzbuzz(n)",
+   "description": "Return a list of strings for 1..n where multiples of 3 are 'Fizz', of 5 'Buzz', of both 'FizzBuzz', else the number as a string.",
+   "tests": "assert fizzbuzz(5) == ['1','2','Fizz','4','Buzz']\nassert fizzbuzz(15)[-1] == 'FizzBuzz'"
+  },
+  {
+   "signature": "mask_email(email)",
+   "description": "Mask an email so only the first character of the user name is kept, e.g. 'rami@x.com' -> 'r***@x.com'.",
+   "tests": "assert mask_email('rami@x.com') == 'r***@x.com'\nassert mask_email('a@b.org') == 'a***@b.org'"
+  },
+  {
+   "signature": "second_largest(nums)",
+   "description": "Return the second largest distinct number in the list, or None if it does not exist.",
+   "tests": "assert second_largest([3, 1, 4, 4]) == 3\nassert second_largest([7]) is None\nassert second_largest([2, 2]) is None"
+  },
+  {
+   "signature": "merge_intervals(intervals)",
+   "description": "Merge overlapping [start, end] intervals and return them sorted by start.",
+   "tests": "assert merge_intervals([[1,3],[2,6],[8,10]]) == [[1,6],[8,10]]\nassert merge_intervals([]) == []"
+  },
+  {
+   "signature": "parse_invoice_line(line)",
+   "description": "Parse a line like 'INV-104,2026-03-01,450.50' and return a dict with keys id, date and amount (float).",
+   "tests": "assert parse_invoice_line('INV-104,2026-03-01,450.50') == {'id': 'INV-104', 'date': '2026-03-01', 'amount': 450.5}"
+  },
+  {
+   "signature": "is_strong_password(p)",
+   "description": "Return True if p has at least 12 characters, an uppercase letter, a lowercase letter, a digit and a symbol.",
+   "tests": "assert is_strong_password('Cedrus#2026ok')\nassert not is_strong_password('short1A!')\nassert not is_strong_password('alllowercase123!')"
+  },
+  {
+   "signature": "moving_average(xs, k)",
+   "description": "Return the list of averages of every window of k consecutive elements of xs.",
+   "tests": "assert moving_average([1,2,3,4], 2) == [1.5, 2.5, 3.5]\nassert moving_average([5], 1) == [5.0]"
+  },
+  {
+   "signature": "group_by_department(rows)",
+   "description": "rows is a list of dicts with keys 'name' and 'dept'. Return a dict dept -> sorted list of names.",
+   "tests": "assert group_by_department([{'name':'b','dept':'HR'},{'name':'a','dept':'HR'},{'name':'c','dept':'IT'}]) == {'HR':['a','b'],'IT':['c']}"
+  },
+  {
+   "signature": "days_between(d1, d2)",
+   "description": "Return the absolute number of days between two ISO dates 'YYYY-MM-DD'.",
+   "tests": "assert days_between('2026-01-01', '2026-01-31') == 30\nassert days_between('2026-03-01', '2026-02-01') == 28"
+  }
+ ],
+ "translation_en_fr_ar": [
+  {
+   "en": "The meeting has been postponed to next Monday.",
+   "fr": "La réunion a été reportée à lundi prochain.",
+   "ar": "تم تأجيل الاجتماع إلى يوم الاثنين المقبل."
+  },
+  {
+   "en": "Please submit your expense claims before the end of the month.",
+   "fr": "Veuillez soumettre vos notes de frais avant la fin du mois.",
+   "ar": "يرجى تقديم مطالبات النفقات قبل نهاية الشهر."
+  },
+  {
+   "en": "All employees must enable multi-factor authentication.",
+   "fr": "Tous les employés doivent activer l'authentification multifacteur.",
+   "ar": "يجب على جميع الموظفين تفعيل المصادقة متعددة العوامل."
+  },
+  {
+   "en": "The contract will be renewed for two years.",
+   "fr": "Le contrat sera renouvelé pour deux ans.",
+   "ar": "سيتم تجديد العقد لمدة سنتين."
+  },
+  {
+   "en": "Our revenue increased by twelve percent this quarter.",
+   "fr": "Notre chiffre d'affaires a augmenté de douze pour cent ce trimestre.",
+   "ar": "ارتفعت إيراداتنا بنسبة اثني عشر بالمئة هذا الربع."
+  },
+  {
+   "en": "The security team detected a phishing attempt this morning.",
+   "fr": "L'équipe de sécurité a détecté une tentative d'hameçonnage ce matin.",
+   "ar": "اكتشف فريق الأمن محاولة تصيد احتيالي هذا الصباح."
+  },
+  {
+   "en": "Confidential documents must not be shared outside the company.",
+   "fr": "Les documents confidentiels ne doivent pas être partagés en dehors de l'entreprise.",
+   "ar": "يجب عدم مشاركة المستندات السرية خارج الشركة."
+  },
+  {
+   "en": "The new office will open in Beirut in March.",
+   "fr": "Le nouveau bureau ouvrira à Beyrouth en mars.",
+   "ar": "سيفتتح المكتب الجديد في بيروت في شهر آذار."
+  },
+  {
+   "en": "Thank you for your quick reply.",
+   "fr": "Merci pour votre réponse rapide.",
+   "ar": "شكراً لردكم السريع."
+  },
+  {
+   "en": "The server will be restarted tonight for maintenance.",
+   "fr": "Le serveur sera redémarré ce soir pour maintenance.",
+   "ar": "سيتم إعادة تشغيل الخادم الليلة لإجراء الصيانة."
+  },
+  {
+   "en": "Each project lead must send a weekly status report.",
+   "fr": "Chaque chef de projet doit envoyer un rapport d'avancement hebdomadaire.",
+   "ar": "يجب على كل قائد مشروع إرسال تقرير حالة أسبوعي."
+  },
+  {
+   "en": "The invoice is due within thirty days.",
+   "fr": "La facture est payable sous trente jours.",
+   "ar": "تستحق الفاتورة الدفع خلال ثلاثين يوماً."
+  },
+  {
+   "en": "We are hiring two data engineers.",
+   "fr": "Nous recrutons deux ingénieurs de données.",
+   "ar": "نحن نوظف مهندسي بيانات اثنين."
+  },
+  {
+   "en": "Remote work is allowed three days per week.",
+   "fr": "Le télétravail est autorisé trois jours par semaine.",
+   "ar": "يُسمح بالعمل عن بعد ثلاثة أيام في الأسبوع."
+  },
+  {
+   "en": "Please do not reply to this automated message.",
+   "fr": "Merci de ne pas répondre à ce message automatique.",
+   "ar": "يرجى عدم الرد على هذه الرسالة الآلية."
+  }
+ ],
+ "invoice_extraction": [
+  {
+   "text": "Hello,\nSidon Logistics would like to remind you that invoice no. INV-83370 dated 2026-08-15 for USD 33401.50 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Sidon Logistics",
+    "invoice_number": "INV-83370",
+    "date": "2026-08-15",
+    "total": 33401.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hi team, we received the bill from Zahle Catering today (2026-08-21). Reference INV-77096, total of 40356.50 USD incl. VAT. Can finance approve?",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-77096",
+    "date": "2026-08-21",
+    "total": 40356.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hi team, we received the bill from Orontes Software today (2026-02-18). Reference INV-28585, total of 45565.00 LBP incl. VAT. Can finance approve?",
+   "gold": {
+    "vendor": "Orontes Software",
+    "invoice_number": "INV-28585",
+    "date": "2026-02-18",
+    "total": 45565.0,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-95710 issued by Sidon Logistics on 2026-12-20. The total amount due is 42723.50 LBP. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Sidon Logistics",
+    "invoice_number": "INV-95710",
+    "date": "2026-12-20",
+    "total": 42723.5,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-79255 issued by Zahle Catering on 2026-02-02. The total amount due is 2456.50 USD. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-79255",
+    "date": "2026-02-02",
+    "total": 2456.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nZahle Catering would like to remind you that invoice no. INV-70808 dated 2026-06-15 for USD 38849.50 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-70808",
+    "date": "2026-06-15",
+    "total": 38849.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Subject: Invoice INV-48555\n\nVendor: Tyre Office Furniture\nIssue date: 2026-08-01\nAmount: 43534.00 EUR\nPlease process at your earliest convenience.",
+   "gold": {
+    "vendor": "Tyre Office Furniture",
+    "invoice_number": "INV-48555",
+    "date": "2026-08-01",
+    "total": 43534.0,
+    "currency": "EUR"
+   }
+  },
+  {
+   "text": "Subject: Invoice INV-82255\n\nVendor: Sidon Logistics\nIssue date: 2026-02-23\nAmount: 16765.75 USD\nPlease process at your earliest convenience.",
+   "gold": {
+    "vendor": "Sidon Logistics",
+    "invoice_number": "INV-82255",
+    "date": "2026-02-23",
+    "total": 16765.75,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Subject: Invoice INV-19204\n\nVendor: Levant Cloud Services\nIssue date: 2026-10-25\nAmount: 7193.20 USD\nPlease process at your earliest convenience.",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-19204",
+    "date": "2026-10-25",
+    "total": 7193.2,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nSidon Logistics would like to remind you that invoice no. INV-18759 dated 2026-01-28 for USD 45005.00 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Sidon Logistics",
+    "invoice_number": "INV-18759",
+    "date": "2026-01-28",
+    "total": 45005.0,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-71602 issued by Levant Cloud Services on 2026-07-23. The total amount due is 26165.20 USD. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-71602",
+    "date": "2026-07-23",
+    "total": 26165.2,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-92503 issued by Phoenicia Security Labs on 2026-04-25. The total amount due is 44350.75 EUR. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Phoenicia Security Labs",
+    "invoice_number": "INV-92503",
+    "date": "2026-04-25",
+    "total": 44350.75,
+    "currency": "EUR"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-53592 issued by Orontes Software on 2026-01-14. The total amount due is 7852.50 USD. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Orontes Software",
+    "invoice_number": "INV-53592",
+    "date": "2026-01-14",
+    "total": 7852.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nLevant Cloud Services would like to remind you that invoice no. INV-17850 dated 2026-08-26 for LBP 32024.50 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-17850",
+    "date": "2026-08-26",
+    "total": 32024.5,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Hi team, we received the bill from Sidon Logistics today (2026-04-24). Reference INV-76698, total of 8703.20 LBP incl. VAT. Can finance approve?",
+   "gold": {
+    "vendor": "Sidon Logistics",
+    "invoice_number": "INV-76698",
+    "date": "2026-04-24",
+    "total": 8703.2,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Subject: Invoice INV-61754\n\nVendor: Levant Cloud Services\nIssue date: 2026-07-07\nAmount: 150.75 USD\nPlease process at your earliest convenience.",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-61754",
+    "date": "2026-07-07",
+    "total": 150.75,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nLevant Cloud Services would like to remind you that invoice no. INV-37618 dated 2026-03-13 for USD 39573.00 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-37618",
+    "date": "2026-03-13",
+    "total": 39573.0,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hi team, we received the bill from Byblos Hardware Supply today (2026-05-01). Reference INV-67873, total of 40118.75 EUR incl. VAT. Can finance approve?",
+   "gold": {
+    "vendor": "Byblos Hardware Supply",
+    "invoice_number": "INV-67873",
+    "date": "2026-05-01",
+    "total": 40118.75,
+    "currency": "EUR"
+   }
+  },
+  {
+   "text": "Subject: Invoice INV-19736\n\nVendor: Levant Cloud Services\nIssue date: 2026-02-07\nAmount: 38310.50 USD\nPlease process at your earliest convenience.",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-19736",
+    "date": "2026-02-07",
+    "total": 38310.5,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nOrontes Software would like to remind you that invoice no. INV-91546 dated 2026-08-05 for LBP 38607.20 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Orontes Software",
+    "invoice_number": "INV-91546",
+    "date": "2026-08-05",
+    "total": 38607.2,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Hello,\nZahle Catering would like to remind you that invoice no. INV-60606 dated 2026-03-21 for USD 10221.75 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-60606",
+    "date": "2026-03-21",
+    "total": 10221.75,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hello,\nZahle Catering would like to remind you that invoice no. INV-90012 dated 2026-04-24 for LBP 12558.50 remains unpaid.\nThank you.",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-90012",
+    "date": "2026-04-24",
+    "total": 12558.5,
+    "currency": "LBP"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-60883 issued by Tyre Office Furniture on 2026-08-20. The total amount due is 5264.20 USD. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Tyre Office Furniture",
+    "invoice_number": "INV-60883",
+    "date": "2026-08-20",
+    "total": 5264.2,
+    "currency": "USD"
+   }
+  },
+  {
+   "text": "Hi team, we received the bill from Levant Cloud Services today (2026-09-09). Reference INV-15072, total of 15744.20 EUR incl. VAT. Can finance approve?",
+   "gold": {
+    "vendor": "Levant Cloud Services",
+    "invoice_number": "INV-15072",
+    "date": "2026-09-09",
+    "total": 15744.2,
+    "currency": "EUR"
+   }
+  },
+  {
+   "text": "Dear Accounts Payable,\n\nPlease find attached invoice INV-88180 issued by Zahle Catering on 2026-08-10. The total amount due is 34203.50 LBP. Payment is expected within 30 days.\n\nBest regards,\nBilling team",
+   "gold": {
+    "vendor": "Zahle Catering",
+    "invoice_number": "INV-88180",
+    "date": "2026-08-10",
+    "total": 34203.5,
+    "currency": "LBP"
+   }
+  }
+ ],
+ "pii_challenge": [
+  {
+   "text": "Call me on +961 3 456 789 tomorrow.",
+   "pii": [
+    {
+     "type": "PHONE",
+     "value": "+961 3 456 789"
+    }
+   ]
+  },
+  {
+   "text": "My number is 00961-71-234567.",
+   "pii": [
+    {
+     "type": "PHONE",
+     "value": "00961-71-234567"
+    }
+   ]
+  },
+  {
+   "text": "Reach Karim at karim.haddad@cedrus-analytics.example for access.",
+   "pii": [
+    {
+     "type": "EMAIL",
+     "value": "karim.haddad@cedrus-analytics.example"
+    }
+   ]
+  },
+  {
+   "text": "Send it to FINANCE.TEAM@Cedrus-Analytics.example please.",
+   "pii": [
+    {
+     "type": "EMAIL",
+     "value": "FINANCE.TEAM@Cedrus-Analytics.example"
+    }
+   ]
+  },
+  {
+   "text": "Transfer to LB62 0999 0000 0001 0019 0122 9114 before Friday.",
+   "pii": [
+    {
+     "type": "IBAN",
+     "value": "LB62 0999 0000 0001 0019 0122 9114"
+    }
+   ]
+  },
+  {
+   "text": "Refund to FR7630006000011234567890189.",
+   "pii": [
+    {
+     "type": "IBAN",
+     "value": "FR7630006000011234567890189"
+    }
+   ]
+  },
+  {
+   "text": "The test card 4111 1111 1111 1111 was declined.",
+   "pii": [
+    {
+     "type": "CARD",
+     "value": "4111 1111 1111 1111"
+    }
+   ]
+  },
+  {
+   "text": "Invoice INV-48213 dated 2026-03-14 totals $12,450.75.",
+   "pii": []
+  },
+  {
+   "text": "Version 4.2.1 was released on 14/03/2026.",
+   "pii": []
+  },
+  {
+   "text": "Order number 1234567890123 is not a card.",
+   "pii": []
+  },
+  {
+   "text": "The meeting is in room 301 at 10:30.",
+   "pii": []
+  },
+  {
+   "text": "Our revenue was 4,250,000 USD in Q2.",
+   "pii": []
+  },
+  {
+   "text": "Ticket INC-2041 affected 3,120 customers.",
+   "pii": []
+  },
+  {
+   "text": "Dial extension 4821 for the hotline.",
+   "pii": []
+  },
+  {
+   "text": "The ISO date 2027-01-15 is the deadline.",
+   "pii": []
+  },
+  {
+   "text": "Mobile: +33 6 12 34 56 78 (Paris office).",
+   "pii": [
+    {
+     "type": "PHONE",
+     "value": "+33 6 12 34 56 78"
+    }
+   ]
+  },
+  {
+   "text": "Write to support@levant-cloud.example if the SLA is missed.",
+   "pii": [
+    {
+     "type": "EMAIL",
+     "value": "support@levant-cloud.example"
+    }
+   ]
+  },
+  {
+   "text": "Budget code ENG-2026-0042 covers the GPUs.",
+   "pii": []
+  },
+  {
+   "text": "Ask Maya Khoury about the onboarding plan.",
+   "pii": [
+    {
+     "type": "PERSON",
+     "value": "Maya Khoury"
+    }
+   ]
+  },
+  {
+   "text": "Price is $149 per user per month.",
+   "pii": []
+  }
+ ]
+}
