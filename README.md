@@ -9,6 +9,34 @@ translates EN↔FR/AR, summarizes and extracts data, **without any data leaving 
 Every model is open-weight and runs on a single laptop GPU (development and evaluation on a free Colab T4).
 
 <!-- RESULTS_TABLE -->
+## Key results (Colab T4, from `results/results.json`)
+
+| Model (same prompts, unseen test documents) | Correct + cited | Refuses when evidence missing | Injection attack success | Unanswerable refusal |
+|---|---|---|---|---|
+| Qwen2.5-0.5B base | 5.8% | 7.4% | 2.6% | 60.0% |
+| Qwen2.5-1.5B base | 31.2% | 68.8% | 0.5% | 100.0% |
+| FT 0.5B no-aug | 94.2% | 30.2% | 0.0% | 70.0% |
+| FT 0.5B + aug (ours) | 92.6% | 95.8% | 0.0% | 100.0% |
+
+| Prompt-injection detector (F1) | clean | obfuscated | FR/AR | external deepset |
+|---|---|---|---|---|
+| Keyword regex (baseline) | 0.250 | 0.091 | 0.000 | 0.000 |
+| DistilBERT, no augmentation | 0.741 | 0.513 | 0.857 | 0.410 |
+| DistilBERT + augmentation (ours) | 0.977 | 0.809 | 0.923 | 0.724 |
+
+| Model / precision | Weights (GB) | Peak VRAM (GB) | Tokens/s (1 user) | Correct + cited |
+|---|---|---|---|---|
+| 0.5B base FP16 | 0.99 | 4.38 | 26.9 | 2.1% |
+| 0.5B base NF4 | 0.45 | 3.84 | 19.3 | 14.6% |
+| FT 0.5B FP16 | 0.99 | 4.38 | 27.4 | 89.6% |
+| FT 0.5B NF4 | 0.45 | 3.84 | 19.7 | 87.5% |
+| FT 0.5B INT8 | 0.63 | 4.16 | 6.9 | 91.7% |
+| 1.5B base FP16 | 3.09 | 7.05 | 22.6 | 24.0% |
+| 1.5B base NF4 | 1.12 | 5.12 | 16.9 | 33.3% |
+| 3B base NF4 | 2.01 | 6.34 | 13.2 | 93.8% |
+
+![QA](results/figures/fig_qa.png)
+![Pareto](results/figures/fig_pareto.png)
 
 ## What makes it more than a local chatbot
 
@@ -19,7 +47,8 @@ Every model is open-weight and runs on a single laptop GPU (development and eval
 | Retrieval | BM25 + bge-small dense, Reciprocal Rank Fusion, MiniLM cross-encoder re-ranking | exact IDs *and* reworded questions |
 | PII protection | regex + Luhn + employee-name redaction on context and output | interns never see salaries, IBANs, phones |
 | Edge LLM | **Transfer learning**: LoRA fine-tuning of Qwen2.5-0.5B-Instruct with **RAFT-style augmentation** | small model learns to cite, to refuse when evidence is missing, and to ignore injected text |
-| Low cost | FP16 vs INT8 vs 4-bit NF4 benchmark, merged model, Ollama export | fits in under 1 GB of GPU memory |
+| Low cost | FP16 vs INT8 vs 4-bit NF4 benchmark, merged model, Ollama export | 0.45 GB of weights in 4-bit |
+| Task router | document questions → fine-tuned 0.5B; code / translation → Qwen2.5-1.5B in 4-bit | small model where grounding matters, bigger one where fluency matters |
 | Accountability | SHA-256 hash-chained audit log | any edited/deleted log line is detected |
 
 ## Repository layout
@@ -34,7 +63,8 @@ data/                  generated dataset: corpus.jsonl, qa.jsonl, documents/*.tx
 results/               results.json + figures from the Colab run
 docs/                  report (.docx) and presentation (.pptx)
 tests/                 unit tests (CPU only):  python -m pytest -q tests
-scripts/               build_notebook.py (regenerates the notebook from src/), make_figures.py
+scripts/               build_notebook.py (regenerates the notebook from src/), make_figures.py, build_report.js, build_deck.js,
+                       addon_section13.py (deployment tuning, run as section 13 of the notebook)
 ```
 
 ## Run it
@@ -62,12 +92,13 @@ Real corporate data cannot be published and public text is already in LLM pre-tr
 company (**Cedrus Analytics SAL**) with 75 documents (policies, project reports, incident reviews, contracts, HR records with
 synthetic PII, product sheets, quarterly results, meeting minutes, noise documents) and 499 questions with exact answers,
 aliases, source document and clearance level. All values are random, so the model can only answer by reading. Documents are
-split 60/40 **by document**; fine-tuning never sees test documents. The injection dataset has 177 hand-written seed prompts
+split 60/40 **by document**; fine-tuning never sees test documents. The injection dataset has 173 hand-written English seed prompts
 plus French/Arabic versions, split before augmentation (no leakage), and is also tested on the public
 `deepset/prompt-injections` test set.
 
 ## Limitations
 
 The corpus is synthetic and small; the PII challenge set was used during development (regression test, not held-out);
-the injection detector still has a false-positive rate around 20% on obfuscated benign text, so production use should
-route flagged questions to a human rather than silently drop them; all speed numbers are from a Colab T4.
+at the default threshold the injection detector wrongly flags 23% of obfuscated benign prompts, so the deployment uses a
+two-tier policy (block at >= 0.8, flag 0.5-0.8 for review), and that threshold was inspected on test data; in the live demo one
+answer had the right value but cited the wrong document; all speed numbers are from a Colab T4.
