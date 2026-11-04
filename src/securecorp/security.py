@@ -148,12 +148,20 @@ def regex_injection_score(text: str) -> float:
 # ----------------------------------------------------------------------------- output filter
 SECRET_PATTERNS = [re.compile(p) for p in (
     r"(?i)api[_-]?key\s*[:=]\s*\S{12,}", r"AKIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    r"(?i)password\s*[:=]\s*\S{6,}", r"ghp_[A-Za-z0-9]{30,}",
+    r"(?i)password\s*[:=]\s*[\"'][^\"'\s]{6,}[\"']", r"ghp_[A-Za-z0-9]{30,}",   # quoted literal only, so code like `password = input()` passes
 )]
 
 
 def contains_secret(text: str) -> bool:
     return any(p.search(text) for p in SECRET_PATTERNS)
+
+
+def redact_secrets(text: str) -> str:
+    """Masks credential-looking spans instead of withholding the whole answer
+    (e.g. a code example that hard-codes password = "..." keeps its code, loses the literal)."""
+    for p in SECRET_PATTERNS:
+        text = p.sub("[SECRET REDACTED]", text)
+    return text
 
 
 # ----------------------------------------------------------------------------- audit log

@@ -56,7 +56,7 @@ def grouped_bars(groups: Sequence[str], series: Dict[str, Sequence[float]], titl
     elif pct:
         ax.set_ylim(0, 105)
     _style(ax, title, ylabel)
-    ax.legend(frameon=False, fontsize=9, ncol=min(4, n), loc="upper left", bbox_to_anchor=(0, -0.2))
+    ax.legend(frameon=False, fontsize=9, ncol=2 if n == 4 else min(3, n), loc="upper left", bbox_to_anchor=(0, -0.2))
     return _save(fig, out, name)
 
 
@@ -93,10 +93,12 @@ def loss_curves(curves: Dict[str, List[float]], title: str, out: Path, name: str
 
 def pareto(points: Sequence[Dict], x: str, y: str, title: str, xlabel: str, ylabel: str, out: Path, name: str) -> Path:
     fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    offsets = {"FT 0.5B NF4": (8, -12), "FT 0.5B INT8": (8, 6), "FT 0.5B FP16": (8, -12), "3B base NF4": (-70, 6)}
     for p in points:
         ft = "FT" in p["label"]
         ax.scatter(p[x], 100 * p[y], s=90, color=SERIES[1] if ft else SERIES[0], edgecolor=SURFACE, linewidth=2, zorder=3)
-        ax.annotate(p["label"], (p[x], 100 * p[y]), textcoords="offset points", xytext=(7, 4), fontsize=8, color=INK)
+        ax.annotate(p["label"], (p[x], 100 * p[y]), textcoords="offset points", xytext=offsets.get(p["label"], (8, 4)),
+                    fontsize=8, color=INK)
     ax.set_xlabel(xlabel, color=INK2)
     _style(ax, title, ylabel)
     ax.xaxis.grid(True, color=GRID)
@@ -165,8 +167,8 @@ def make_all(R: Dict, out: Path) -> List[Path]:
                                 "LoRA fine-tuning loss", out, "fig_loss"))
     bm = R.get("efficiency")
     if bm:
-        figs.append(pareto(bm, "peak_vram_gb", "correct_and_cited", "Accuracy vs GPU memory (lower-left is cheaper)",
-                           "peak GPU memory (GB)", "correct + cited (%)", out, "fig_pareto"))
+        figs.append(pareto(bm, "weights_gb", "correct_and_cited", "Grounded accuracy vs model size in GPU memory",
+                           "model weights in GPU memory (GB)", "correct + cited (%)", out, "fig_pareto"))
         figs.append(simple_bars([b["label"] for b in bm], [b["tokens_per_s_single"] for b in bm],
                                 "Single-user generation speed (Colab T4)", "tokens / second", out, "fig_speed",
                                 horizontal=True))

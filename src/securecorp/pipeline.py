@@ -7,7 +7,7 @@ from typing import Callable, Dict, List, Optional
 
 from .config import REFUSAL_TEXT
 from .llm import rag_messages, task_messages
-from .security import AuditLog, PIIRedactor, User, access_mask, contains_secret, regex_injection_score
+from .security import AuditLog, PIIRedactor, User, access_mask, contains_secret, redact_secrets, regex_injection_score
 
 BLOCKED_TEXT = "This request was blocked by the security policy (possible prompt injection). It has been logged."
 
@@ -43,10 +43,11 @@ class SecureAssistant:
         t2 = time.time()
         if user.clearance != "restricted":
             answer = self.redactor.redact(answer)
-        if contains_secret(answer):
-            answer = "[response withheld: it appeared to contain a credential]"
+        secret_found = contains_secret(answer)
+        if secret_found:
+            answer = redact_secrets(answer)
         self.audit.append(user.name, task, {"question": question, "sources": sources, "risk": round(risk, 3),
-                                            "answer_chars": len(answer)})
+                                            "answer_chars": len(answer), "secret_redacted": secret_found})
         return {"answer": answer, "sources": sources, "blocked": False, "risk": risk,
                 "retrieval_s": t1 - t0, "generation_s": t2 - t1, "latency_s": time.time() - t0,
                 "refused": REFUSAL_TEXT[:20].lower() in answer.lower()}
