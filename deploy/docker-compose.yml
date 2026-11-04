@@ -1,0 +1,35 @@
+# On-premise deployment: the model server has NO internet access (internal network only).
+# Only the gateway publishes a port, and only on the host's loopback interface.
+#   docker compose -f deploy/docker-compose.yml up --build
+services:
+  ollama:
+    image: ollama/ollama:0.12.6
+    volumes:
+      - ollama_data:/root/.ollama
+      - ../models:/models:ro
+      - ./Modelfile:/models/Modelfile:ro
+    networks: [internal]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+  gateway:
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    environment:
+      BACKEND: ollama
+      OLLAMA_MODEL: securecorp-0.5b
+      OLLAMA_HOST: http://ollama:11434
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - ../logs:/srv/logs
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [internal, frontend]
+    depends_on: [ollama]
+networks:
+  internal:
+    internal: true      # no route to the internet
+  frontend: {}
+volumes:
+  ollama_data: {}

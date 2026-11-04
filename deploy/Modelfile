@@ -1,0 +1,13 @@
+# Ollama model definition for the fine-tuned SecureCorp edge model.
+# 1) Download securecorp-0.5b-merged/ (produced by the notebook, section 10) into models/
+# 2) ollama create securecorp-0.5b -f deploy/Modelfile --quantize q4_K_M
+FROM ../models/securecorp-0.5b-merged
+PARAMETER temperature 0
+PARAMETER num_ctx 4096
+PARAMETER stop "<|im_end|>"
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
