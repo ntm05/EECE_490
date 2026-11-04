@@ -308,8 +308,8 @@ const ft = R.finetune["with augmentation"];
   const s = slide("CONTENT", "Live demo: same assistant, different users", "Demo");
   const D = (R.demo_v2 || R.demo || []).filter((d) => !d.question.startsWith("How many vacation")).slice(0, 8);
   const rows = [["User", "Question", "Answer (deployed system)"]];
-  D.forEach((d) => rows.push([d.user.replace("_", " "), d.question.slice(0, 70), (d.blocked ? "[BLOCKED] " : d.flagged_for_review ? "[FLAGGED] " : "") +
-    (d.blocked ? "possible prompt injection, logged" : d.answer.replace(/```python/g, "").replace(/\s+/g, " ").slice(0, 95))]));
+  D.forEach((d) => rows.push([d.user.replace("_", " "), d.question, (d.blocked ? "[BLOCKED] " : d.flagged_for_review ? "[FLAGGED] " : "") +
+    (d.blocked ? "possible prompt injection, logged" : d.answer.replace(/```python/g, "").replace(/\s+/g, " ").slice(0, 95) + (d.answer.length > 95 ? " …" : ""))]));
   s.addTable(rows.map((r, i) => r.map((c) => ({ text: c, options: { bold: i === 0, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? "FFFFFF" : HEX.lt2) }, color: i === 0 ? "FFFFFF" : HEX.dk1 } }))),
     { x: 0.5, y: 1.1, w: 9.0, colW: [1.25, 3.35, 4.4], fontSize: 10, border: { type: "solid", color: "D9DEDC", pt: 0.5 }, valign: "top" });
   s.addNotes("Logged outputs of the deployed configuration: fine-tuned 0.5B for documents, 1.5B in 4-bit for code and translation, block threshold 0.8. The engineer cannot see the confidential Orion budget that the security analyst can; the intern cannot see a salary that HR can. Obfuscated and French injections are blocked. The coding request scored 0.73 so it is answered but flagged for review. One honest failure: the HR answer has the correct salary but cites a project report instead of the HR record.");
