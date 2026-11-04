@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+models/
+logs/
+.env
+.ipynb_checkpoints/
+*.zip
