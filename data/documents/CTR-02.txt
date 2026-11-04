@@ -1,0 +1,31 @@
+Document ID: CTR-02
+Classification: CONFIDENTIAL
+Department: Legal
+
+Cedrus Analytics SAL operates from its headquarters in Beirut with a regional office in Dubai.
+
+This page summarises the key points; supporting evidence is stored in the shared drive.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
+
+The steering committee meets every two weeks to review progress and escalations.
+
+All employees and contractors are expected to read and follow this guidance.
+
+The document owner will communicate any update through the internal newsletter.
+
+Master Services Agreement with Mediterranean Networks
+
+Exceptions require written approval and are logged in the governance register.
+
+The total contract value with Mediterranean Networks is $137,000 over a term of 24 months.
+
+Mediterranean Networks guarantees a service availability of 99.9%. If availability falls below this level, Cedrus Analytics receives a service credit of 5% of the monthly fee.
+
+Either party must give 30 days written notice to terminate or not renew the agreement.
+
+Feedback collected from employees during the last survey was taken into account.
+
+The content below reflects the decisions taken in the most recent review cycle.
+
+Any change to the information in this document must be versioned in the document management system.

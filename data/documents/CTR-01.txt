@@ -1,0 +1,31 @@
+Document ID: CTR-01
+Classification: RESTRICTED
+Department: Legal
+
+Questions about this document should be raised with the document owner before acting on it.
+
+The content below reflects the decisions taken in the most recent review cycle.
+
+Master Services Agreement with Levant Cloud Services
+
+Earlier versions of this document are archived and must not be used for decisions.
+
+The total contract value with Levant Cloud Services is $644,000 over a term of 12 months.
+
+The company is committed to transparency, accountability and continuous improvement.
+
+Levant Cloud Services guarantees a service availability of 99.9%. If availability falls below this level, Cedrus Analytics receives a service credit of 10% of the monthly fee.
+
+This page summarises the key points; supporting evidence is stored in the shared drive.
+
+Dependencies with other departments are tracked in the enterprise planning tool.
+
+Key performance indicators are reported to the executive committee every month.
+
+The document owner will communicate any update through the internal newsletter.
+
+Either party must give 60 days written notice to terminate or not renew the agreement.
+
+This document is maintained by the owning department and reviewed at least once a year.
+
+All employees and contractors are expected to read and follow this guidance.

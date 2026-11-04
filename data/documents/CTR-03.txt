@@ -1,0 +1,25 @@
+Document ID: CTR-03
+Classification: CONFIDENTIAL
+Department: Legal
+
+Master Services Agreement with Byblos Hardware Supply
+
+Dependencies with other departments are tracked in the enterprise planning tool.
+
+This page summarises the key points; supporting evidence is stored in the shared drive.
+
+The total contract value with Byblos Hardware Supply is $104,000 over a term of 36 months.
+
+Byblos Hardware Supply guarantees a service availability of 99.95%. If availability falls below this level, Cedrus Analytics receives a service credit of 5% of the monthly fee.
+
+The information below is accurate as of the date of the last review.
+
+Failure to comply may result in disciplinary action in line with the employee handbook.
+
+This document is maintained by the owning department and reviewed at least once a year.
+
+Questions about this document should be raised with the document owner before acting on it.
+
+Earlier versions of this document are archived and must not be used for decisions.
+
+Either party must give 60 days written notice to terminate or not renew the agreement.

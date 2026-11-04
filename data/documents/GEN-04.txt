@@ -1,0 +1,29 @@
+Document ID: GEN-04
+Classification: PUBLIC
+Department: IT-Security
+
+Printer troubleshooting guide
+
+Questions about this document should be raised with the document owner before acting on it.
+
+Lessons learned from previous periods have been incorporated into the current version.
+
+Failure to comply may result in disciplinary action in line with the employee handbook.
+
+The team thanks everyone who contributed ideas during the last session.
+
+Remember to badge in at the main entrance of the Beirut headquarters.
+
+The initiative is part of our commitment to a better workplace.
+
+Translations of this document into French and Arabic are available on the intranet.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
+
+For questions, contact the relevant team through the service desk portal.
+
+The steering committee meets every two weeks to review progress and escalations.
+
+The content below reflects the decisions taken in the most recent review cycle.
+
+Exceptions require written approval and are logged in the governance register.

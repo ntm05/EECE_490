@@ -1,0 +1,31 @@
+Document ID: CTR-05
+Classification: CONFIDENTIAL
+Department: Legal
+
+The content below reflects the decisions taken in the most recent review cycle.
+
+Master Services Agreement with Orontes Software
+
+The total contract value with Orontes Software is $558,000 over a term of 36 months.
+
+Managers are responsible for making sure that their teams are aware of these requirements.
+
+This document is maintained by the owning department and reviewed at least once a year.
+
+Key performance indicators are reported to the executive committee every month.
+
+The information below is accurate as of the date of the last review.
+
+Where local regulations are stricter than this document, the local regulations apply.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
+
+Exceptions require written approval and are logged in the governance register.
+
+Orontes Software guarantees a service availability of 99.5%. If availability falls below this level, Cedrus Analytics receives a service credit of 15% of the monthly fee.
+
+Either party must give 30 days written notice to terminate or not renew the agreement.
+
+Cedrus Analytics SAL operates from its headquarters in Beirut with a regional office in Dubai.
+
+Earlier versions of this document are archived and must not be used for decisions.

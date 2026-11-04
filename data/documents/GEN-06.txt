@@ -1,0 +1,31 @@
+Document ID: GEN-06
+Classification: PUBLIC
+Department: Operations
+
+Welcome guide for visitors
+
+The team thanks everyone who contributed ideas during the last session.
+
+All employees and contractors are expected to read and follow this guidance.
+
+Dependencies with other departments are tracked in the enterprise planning tool.
+
+Any change to the information in this document must be versioned in the document management system.
+
+Figures are reported in US dollars unless otherwise stated.
+
+The company is committed to transparency, accountability and continuous improvement.
+
+For questions, contact the relevant team through the service desk portal.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
+
+Detailed instructions with screenshots are available on the intranet.
+
+This document is maintained by the owning department and reviewed at least once a year.
+
+Cedrus Analytics SAL operates from its headquarters in Beirut with a regional office in Dubai.
+
+This page summarises the key points; supporting evidence is stored in the shared drive.
+
+Registration is open to all permanent employees and interns.

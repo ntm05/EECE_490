@@ -1,0 +1,31 @@
+Document ID: CTR-04
+Classification: CONFIDENTIAL
+Department: Legal
+
+Master Services Agreement with Phoenicia Security Labs
+
+This document is maintained by the owning department and reviewed at least once a year.
+
+Where local regulations are stricter than this document, the local regulations apply.
+
+The total contract value with Phoenicia Security Labs is $227,000 over a term of 36 months.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
+
+The company is committed to transparency, accountability and continuous improvement.
+
+The information below is accurate as of the date of the last review.
+
+Phoenicia Security Labs guarantees a service availability of 99.95%. If availability falls below this level, Cedrus Analytics receives a service credit of 10% of the monthly fee.
+
+Either party must give 90 days written notice to terminate or not renew the agreement.
+
+All employees and contractors are expected to read and follow this guidance.
+
+Supporting templates and forms can be downloaded from the intranet portal.
+
+Lessons learned from previous periods have been incorporated into the current version.
+
+Managers are responsible for making sure that their teams are aware of these requirements.
+
+The steering committee meets every two weeks to review progress and escalations.

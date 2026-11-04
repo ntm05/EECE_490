@@ -1,0 +1,33 @@
+Document ID: GEN-13
+Classification: PUBLIC
+Department: Engineering
+
+Introduction to the data platform
+
+The content below reflects the decisions taken in the most recent review cycle.
+
+Registration is open to all permanent employees and interns.
+
+Questions about this document should be raised with the document owner before acting on it.
+
+Dependencies with other departments are tracked in the enterprise planning tool.
+
+Failure to comply may result in disciplinary action in line with the employee handbook.
+
+For questions, contact the relevant team through the service desk portal.
+
+Managers are responsible for making sure that their teams are aware of these requirements.
+
+Lessons learned from previous periods have been incorporated into the current version.
+
+The team thanks everyone who contributed ideas during the last session.
+
+The steering committee meets every two weeks to review progress and escalations.
+
+Any change to the information in this document must be versioned in the document management system.
+
+Translations of this document into French and Arabic are available on the intranet.
+
+The initiative is part of our commitment to a better workplace.
+
+Stakeholders from Finance, Legal and IT-Security were consulted during the preparation of this document.
