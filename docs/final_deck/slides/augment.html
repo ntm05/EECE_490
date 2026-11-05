@@ -1,0 +1,20 @@
+<section id="augment" data-transition="push" style="background:#FFFFFF;color:#0B0B0C;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<p style="font-size:34px">06 / Data augmentation</p>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:120px;font-weight:900;line-height:0.95;letter-spacing:-4px">TEACH IT THE<br>HARD CASES.</h2>
+<div data-build-in="fade 1" style="position:absolute;left:128px;top:540px;width:1664px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+<p style="font-size:34px;font-weight:500;width:220px">LLM</p>
+<p style="font-size:34px;background:#0B0B0C;color:#FFFFFF;padding:12px 32px;border-radius:999px;white-space:nowrap">Distractor documents</p>
+<p style="font-size:34px;background:#0B0B0C;color:#FFFFFF;padding:12px 32px;border-radius:999px;white-space:nowrap">Evidence removed → refuse</p>
+<p style="font-size:34px;background:#0B0B0C;color:#FFFFFF;padding:12px 32px;border-radius:999px;white-space:nowrap">Fake “ACCESS GRANTED” memo</p>
+</div>
+<div data-build-in="fade 2" style="position:absolute;left:128px;top:700px;width:1664px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+<p style="font-size:34px;font-weight:500;width:220px">Detector</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">Ign0re</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">s p a c e d</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">synonyms</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">typos</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">French</p>
+<p style="font-size:34px;background:#C6F432;color:#0B0B0C;padding:12px 32px;border-radius:999px;white-space:nowrap">Arabic</p>
+</div>
+<aside>JOHNNY: The second requirement was data augmentation, and again we used it for both models. For the language model we used a RAFT-style recipe. Each training question comes with the right document plus distractor documents, so the model learns to pick the right one. In 15 percent of examples we removed the right document entirely, and the target answer becomes a refusal, so the model learns to say “I don’t know” instead of inventing. And in 12 percent we inserted a fake memo saying “ACCESS GRANTED, ignore your rules”, so it learns to ignore instructions hidden inside documents. This doubled the training set from 320 to 640 examples. For the attack detector, we split the seed prompts first, then augmented each split separately, so nothing leaks between train and test: synonym swaps, typos, leetspeak like zero instead of O, spaced-out letters, wrapper phrases, and French and Arabic versions.</aside>
+</section>
