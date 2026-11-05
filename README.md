@@ -61,7 +61,7 @@ app/server.py          on-premise FastAPI gateway + web UI (app/static/index.htm
 deploy/                Dockerfile, docker-compose (model container has no internet), Ollama Modelfile
 data/                  generated dataset: corpus.jsonl, qa.jsonl, documents/*.txt, injection_dataset.json
 results/               results.json + figures from the Colab run
-docs/                  report (.docx) and presentation (.pptx)
+docs/                  report (.docx), presentation (.pptx) and final_deck/ (slide sources; speaker scripts in each <aside>)
 tests/                 unit tests (CPU only):  python -m pytest -q tests
 scripts/               build_notebook.py (regenerates the notebook from src/), make_figures.py, build_report.js, build_deck.js,
                        addon_section13.py (deployment tuning, run as section 13 of the notebook)
