@@ -72,6 +72,11 @@ scripts/               build_notebook.py (regenerates the notebook from src/), m
 **Colab (graders):** upload `notebooks/SecureCorp_LLM_Colab.ipynb` to Colab, choose *Runtime → Change runtime type → T4 GPU*,
 then *Runtime → Run all*. The notebook installs its dependencies, writes the package, builds the dataset,
 trains both models, runs every experiment and saves `results.json`, figures and the LoRA adapter.
+When it finishes, section 14 (**Try it yourself**) lets you ask your own questions as any role, e.g.
+`ask("What is the budget of Project Orion?", role="security_analyst")` or
+`ask("Translate into French: The meeting is moved to Monday.", task="general")`.
+To run the web app on a laptop, set `EXPORT_FOR_LAPTOP = True` in the next cell and run it: it downloads
+`securecorp_models.zip` (unzip it into `models/`).
 
 **Laptop with a GPU (on-premise deployment):**
 ```bash
@@ -80,7 +85,7 @@ pip install -r requirements.txt
 ollama create securecorp-0.5b -f deploy/Modelfile --quantize q4_K_M
 BACKEND=ollama python app/server.py            # http://127.0.0.1:8000
 # or, without Ollama:
-BACKEND=hf HF_MODEL=models/securecorp-0.5b-merged HF_PRECISION=nf4 python app/server.py
+BACKEND=hf HF_MODEL=models/securecorp-0.5b-merged HF_PRECISION=nf4 python app/server.py   # no NVIDIA GPU: HF_PRECISION=fp32
 ```
 After the first download, set `HF_HUB_OFFLINE=1`; nothing else needs the network.
 `deploy/docker-compose.yml` puts the model server on an `internal: true` network (no internet route) and publishes the
