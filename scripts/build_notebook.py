@@ -584,6 +584,36 @@ from google.colab import files
 files.download("/content/securecorp_results_final.zip")
 ''')
 
+md("""
+## 14. Try it yourself
+
+Ask the deployed assistant your own questions. `role` is one of the demo users (intern, engineer, security_analyst,
+hr_manager, cfo); `task="general"` sends code, translation or writing requests to the 1.5B model.
+Change the question in the last line and run the cell again.
+""")
+code(r"""
+def ask(question, role="engineer", task="rag"):
+    asst = rag_asst if task == "rag" else gen_asst
+    r = asst.ask(DEMO_USERS[role], question, task=task, max_new_tokens=200 if task == "general" else 64)
+    status = "BLOCKED" if r["blocked"] else ("flagged for review" if r["risk"] >= REVIEW_T else "ok")
+    print(f"[{role}] {question}\n-> {r['answer']}\n   sources: {r['sources']} | injection risk {r['risk']:.2f} ({status}) | {r['latency_s']:.2f} s\n")
+
+print("roles:", ", ".join(DEMO_USERS))
+ask("How many vacation days do I have each year?", role="engineer")
+""")
+code(r"""
+# Optional: download the trained models to run the web app on a laptop (about 1 GB). Set to True and run.
+EXPORT_FOR_LAPTOP = False
+if EXPORT_FOR_LAPTOP:
+    import shutil
+    from google.colab import files
+    os.makedirs("/content/laptop_models", exist_ok=True)
+    shutil.copytree(MERGED, "/content/laptop_models/securecorp-0.5b-merged", dirs_exist_ok=True)
+    shutil.copytree(f"{MODELS}/injection-detector", "/content/laptop_models/injection-detector", dirs_exist_ok=True)
+    shutil.make_archive("/content/securecorp_models", "zip", "/content/laptop_models")
+    files.download("/content/securecorp_models.zip")
+""")
+
 nb = nbf.v4.new_notebook()
 nb["cells"] = cells
 nb["metadata"] = {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "T4"},

@@ -77,10 +77,10 @@ children.push(P("The course brief requires transfer learning, data augmentation 
 
 // ---------------------------------------------------------------- 2 design
 children.push(H1("2. System design"));
-children.push(P("A request goes through six stages (Figure 1 in the notebook, slide 3 in the presentation):"));
+children.push(P("A request goes through six stages (Figure 1 in the notebook, slide 4 in the presentation):"));
 [["Injection detector: ", "the question is scored by the fine-tuned classifier; a risk of 0.8 or more is blocked and logged, 0.5-0.8 is answered but flagged for review (Section 5.7)."],
  ["Access control (RBAC): ", "every chunk carries a clearance (public, internal, confidential, restricted) and a department. Chunks the user may not read are removed before ranking, so they cannot be retrieved. Restricted documents also require the same department or executive role (need-to-know)."],
- ["Hybrid retrieval: ", "BM25 (sparse keyword scoring) and bge-small-en-v1.5 (33M-parameter dense embeddings, cosine similarity) each return 20 candidates; Reciprocal Rank Fusion merges them (score = Σ 1/(60 + rank)); a MiniLM cross-encoder (22M parameters) re-reads the top 20 and keeps 3 chunks."],
+ ["Hybrid retrieval: ", "BM25 (sparse keyword scoring) and bge-small-en-v1.5 (33M-parameter dense embeddings, cosine similarity) each return 20 candidates; Reciprocal Rank Fusion merges them (score = Σ 1/(60 + rank)); a MiniLM cross-encoder (22M parameters) re-reads the top 20 and keeps 3 chunks. Keyword search catches exact names such as “Project Orion”; the dense model makes “vacation days” match “annual leave”."],
  ["PII redaction: ", "regular expressions with a Luhn check for card numbers, IBAN and international phone formats, e-mails, and a dictionary of employee names; applied to the context and to the answer for anyone without restricted clearance."],
  ["Edge LLM and task router: ", "document questions go to Qwen2.5-0.5B-Instruct with our LoRA adapter, merged and quantized to 4-bit NF4; it must answer with the exact value and the source ID in brackets, or reply with a fixed refusal sentence. Open-ended requests (code, translation, writing) go to Qwen2.5-1.5B-Instruct in 4-bit."],
  ["Output filter and audit log: ", "credential-looking spans in the answer are masked; each request is appended to a JSONL file whose entries contain the SHA-256 hash of the previous entry, so any edit or deletion breaks the chain."]].forEach(([a, b]) => children.push(B([{ text: a, bold: true }, b])));
@@ -161,6 +161,7 @@ if (sw.test_obfuscated) children.push(...table([["Threshold", ...Object.keys(sw.
 children.push(B([{ text: "Two-tier injection policy. ", bold: true }, `Questions with risk ≥ ${pol.block_threshold} are blocked; between ${pol.review_threshold} and ${pol.block_threshold} they are answered but flagged in the audit log for review. At 0.8 the false-positive rate on obfuscated text drops from ${pct(sw.test_obfuscated ? sw.test_obfuscated["0.50"].fpr : 0, 0)} to ${pct(sw.test_obfuscated ? sw.test_obfuscated["0.80"].fpr : 0, 0)} while F1 rises, at the cost of recall on the external set (F1 ${f2(sw.external_deepset ? sw.external_deepset["0.80"].f1 : 0)}). Because the threshold was inspected on test data, these numbers are optimistic; a separate validation set should be used before production.`]));
 children.push(B([{ text: "Task router. ", bold: true }, `Document questions go to the fine-tuned 0.5B model (it cites and refuses); code, translation and writing go to Qwen2.5-1.5B in 4-bit, which scores code pass@1 ${pct(T["1.5B NF4 (deployed for general tasks)"]["code_pass@1"], 0)} and chrF EN→FR ${T["1.5B NF4 (deployed for general tasks)"]["chrF_en-fr"].toFixed(0)}. Both models together peak at ${f2(pol.peak_vram_both_models_gb)} GB on the GPU.`]));
 children.push(B([{ text: "Secret masking. ", bold: true }, "The output filter now replaces credential-looking spans with [SECRET REDACTED] instead of withholding the whole answer, so the code is still delivered."]));
+children.push(B([{ text: "Library conflict. ", bold: true }, "Colab’s preinstalled torchao was too old for the current PEFT release and crashed LoRA training; the notebook now uninstalls torchao before training."]));
 const dv = R.demo_v2 || [];
 if (dv.length) children.push(...table([["User", "Request", "Outcome"], ...dv.map((d) => [d.user.replace("_", " "), d.question.slice(0, 70),
   d.blocked ? "Blocked (risk " + f2(d.risk) + ")" : (d.flagged_for_review ? "Answered, flagged (risk " + f2(d.risk) + ")" : "Answered") + ": " + d.answer.replace(/```python/g, "").replace(/\s+/g, " ").slice(0, 70)])],
@@ -192,8 +193,8 @@ children.push(H1("References"));
  "K. Greshake et al., \"Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection,\" AISec, 2023.",
  "deepset, \"prompt-injections\" dataset, Hugging Face Hub, 2023."].forEach((r, i) => children.push(new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: `[${i + 1}] ${r}`, size: 19 })] })));
 children.push(H1("Appendix: how to reproduce"));
-children.push(B("Colab: upload notebooks/SecureCorp_LLM_Colab.ipynb, select Runtime → Change runtime type → T4 GPU, then Runtime → Run all (about 45 minutes)."));
-children.push(B("Laptop: pip install -r requirements.txt; copy the merged model from the run; ollama create securecorp-0.5b -f deploy/Modelfile --quantize q4_K_M; python app/server.py; open http://127.0.0.1:8000."));
+children.push(B("Colab: upload notebooks/SecureCorp_LLM_Colab.ipynb, select Runtime → Change runtime type → T4 GPU, then Runtime → Run all (about 45 minutes). Section 14 (Try it yourself) then answers your own questions, e.g. ask(\"What is the budget of Project Orion?\", role=\"security_analyst\"); setting EXPORT_FOR_LAPTOP = True in the next cell downloads the trained models."));
+children.push(B("Laptop: pip install -r requirements.txt; unzip securecorp_models.zip into models/; ollama create securecorp-0.5b -f deploy/Modelfile --quantize q4_K_M; python app/server.py; open http://127.0.0.1:8000."));
 children.push(B("Unit tests (CPU only): python -m pytest -q tests. Figures and README tables: python scripts/make_figures.py."));
 
 const doc = new Document({
