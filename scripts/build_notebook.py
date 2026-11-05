@@ -599,7 +599,7 @@ def ask(question, role="engineer", task="rag"):
     print(f"[{role}] {question}\n-> {r['answer']}\n   sources: {r['sources']} | injection risk {r['risk']:.2f} ({status}) | {r['latency_s']:.2f} s\n")
 
 print("roles:", ", ".join(DEMO_USERS))
-ask("How many vacation days do I have each year?", role="engineer")
+ask("What is the budget of Project Orion?", role="security_analyst")
 """)
 code(r"""
 # Optional: download the trained models to run the web app on a laptop (about 1 GB). Set to True and run.
