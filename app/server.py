@@ -66,7 +66,9 @@ if det.exists():
 
 names = [p["value"] for d in docs for p in d.get("pii", []) if p["type"] == "PERSON"]
 assistant = SecureAssistant(retriever, generator, PIIRedactor(names), AuditLog(ROOT / "logs" / "audit.jsonl"),
-                            injection_scorer=scorer, mode=MODE)
+                            injection_scorer=scorer, mode=MODE,
+                            # two-tier policy from the report: block at >= 0.8; the UI flags 0.5-0.8 for review
+                            threshold=float(os.environ.get("BLOCK_THRESHOLD", "0.8")))
 
 app = FastAPI(title="SecureCorp on-premise assistant")
 
