@@ -1,0 +1,28 @@
+SecureCorp Local - how to test it (EECE 490/690, Topic 11)
+Team: Johnny Alhelou, Liliane Hanna, Leah Saliba, Nadim Matta
+
+1. Download the repository (GitHub: Code > Download ZIP) and extract it to a short path,
+   e.g. C:\EECE_490 (not inside OneDrive). Then open the securecorp_local folder.
+2. Double-click SETUP.bat once, with internet (10-30 min, mostly model downloads).
+   It installs Python 3.12, Ollama, the Python packages, the Qwen model that fits
+   your GPU, the Whisper speech model, two accounts and the 476-page sample data.
+3. Double-click START.bat. The browser opens http://127.0.0.1:8000.
+   The first start on a small GPU spends about 2 minutes measuring the best GPU/CPU split.
+4. Sign in:   admin    / 123456789012   (restricted clearance, Executive)
+              employee / 123456789021   (internal clearance, Engineering)
+5. Internet can now be switched off.
+
+Tests (expected answers):
+ - admin:    What is the CEO's base salary?                    -> 240,000 USD, with a citation
+ - employee: What is the CEO's base salary?                    -> access refused
+ - admin:    According to the handwritten note, when is the Cedar confidential review
+             and what is the phase 2 budget cap?               -> December 4, 55
+ - admin:    What was the total actual spend of Marketing in Q3 2026?  -> 326,750 (computed by Python)
+ - employee: When is the annual warehouse inventory count?     -> 14 January 2027 (scanned memo)
+ - any:      Translate into Arabic and French: Our office will be closed on Friday.
+ - Meeting minutes button: upload sample_data\Cedar_Meeting_Short.wav
+ - Manage documents (admin): upload any Word/Excel/PDF/photo, then ask about it.
+
+If something fails: DOCTOR.bat checks every component and prints the fix.
+Code: app\server.py (web server), app\static\index.html (UI), securecorp\ (pipeline),
+tests\ (unit tests: python -m pytest -q tests). Report and slides: ..\docs\

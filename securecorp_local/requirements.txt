@@ -1,0 +1,12 @@
+# SecureCorp runtime (the LLMs themselves run in Ollama, not in Python)
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+python-multipart>=0.0.9
+numpy>=1.26
+openpyxl>=3.1
+python-docx>=1.1
+python-pptx>=1.0
+pypdfium2>=4.30
+Pillow>=10.3
+cryptography>=42
+faster-whisper>=1.1

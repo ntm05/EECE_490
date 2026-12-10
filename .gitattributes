@@ -1,0 +1,3 @@
+# Keep Windows batch files byte-for-byte (CRLF) so double-clicking them always works
+*.bat -text
+*.sh text eol=lf

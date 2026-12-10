@@ -1,0 +1,14 @@
+# Created on each PC by SETUP.bat / START.bat. Never commit these.
+.venv/
+secrets/
+storage/
+logs/
+models/
+results/
+config/users.json
+config/models.json
+config/hardware.json
+config/gpu_probe.json
+__pycache__/
+*.pyc
+.pytest_cache/

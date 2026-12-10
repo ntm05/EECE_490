@@ -1,0 +1,2 @@
+# Optional CUDA libraries for Whisper on NVIDIA GPUs (about 1.2 GB). Install later with:
+#   .venv\Scripts\python -m pip install nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"

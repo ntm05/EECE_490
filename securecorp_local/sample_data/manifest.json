@@ -1,0 +1,62 @@
+{
+  "Employee_Handbook_2026.docx": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "IT_Security_Standard_v4.pdf": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "CedarSense_AQ300_Manual.pdf": {
+    "clearance": "public",
+    "department": "All"
+  },
+  "FY2026_Financials_CONFIDENTIAL.xlsx": {
+    "clearance": "confidential",
+    "department": "Finance"
+  },
+  "HR_Salary_Roster_RESTRICTED.xlsx": {
+    "clearance": "restricted",
+    "department": "HR"
+  },
+  "Board_Meeting_Q3_2026_RESTRICTED.pptx": {
+    "clearance": "restricted",
+    "department": "Executive"
+  },
+  "Sales_Kickoff_2027.pptx": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "Client_Contracts_Register_2026.docx": {
+    "clearance": "confidential",
+    "department": "Legal"
+  },
+  "Operations_Meeting_Minutes_2026.docx": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "Security_Incident_Reports_2026.pdf": {
+    "clearance": "confidential",
+    "department": "IT-Security"
+  },
+  "Politique_Teletravail_Paris_FR.docx": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "Tamim_Idari_AR.docx": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "Handwritten_Note_CEO_RESTRICTED.jpg": {
+    "clearance": "restricted",
+    "department": "Executive"
+  },
+  "Scanned_Memo_Inventory.png": {
+    "clearance": "internal",
+    "department": "All"
+  },
+  "Visitor_Policy_Scanned.pdf": {
+    "clearance": "internal",
+    "department": "All"
+  }
+}

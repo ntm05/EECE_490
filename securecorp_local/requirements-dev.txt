@@ -1,0 +1,4 @@
+-r requirements.txt
+reportlab>=4.0     # only for tools/make_company_data.py
+httpx>=0.27        # tests
+pytest>=8.0         # tests
