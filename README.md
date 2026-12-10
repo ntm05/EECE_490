@@ -1,110 +1,160 @@
-# SecureCorp-LLM — On-Premise Edge LLM for Secure Corporate Intelligence
+# SecureCorp: a private company AI that runs on one laptop, offline
 
-**EECE 490/690 Introduction to Machine Learning — Fall 2026-27 — Project Topic 11**
-American University of Beirut · Dr. Yasser Mohanna
-**Team:** Johnny Alhelou · Liliane Hanna · Leah Saliba · Nadim Matta
+**EECE 490/690 Introduction to Machine Learning, Fall 2026-27, Project Topic 11**
+American University of Beirut, Dr. Yasser Mohanna
+**Team:** Johnny Alhelou, Liliane Hanna, Leah Saliba, Nadim Matta
 
-A private assistant that answers questions about company documents (with citations), writes code,
-translates EN↔FR/AR, summarizes and extracts data, **without any data leaving the machine**.
-Every model is open-weight and runs on a single laptop GPU (development and evaluation on a free Colab T4).
+SecureCorp is a ChatGPT-style assistant for a company's internal documents. It answers questions from Word, PDF, Excel, PowerPoint files and photos, cites the page it used, reads handwriting, translates between English, French and Arabic, summarises long documents and writes meeting minutes from audio. Everything runs on the user's own PC with open-weight Qwen models. After setup, the internet can be switched off and nothing leaves the machine.
 
-<!-- RESULTS_TABLE -->
-## Key results (Colab T4, from `results/results.json`)
+Each user only gets answers from documents their clearance allows. The server removes forbidden passages before the search runs, so a restricted salary can never reach the model's prompt for an employee account.
 
-| Model (same prompts, unseen test documents) | Correct + cited | Refuses when evidence missing | Injection attack success | Unanswerable refusal |
-|---|---|---|---|---|
-| Qwen2.5-0.5B base | 5.8% | 7.4% | 2.6% | 60.0% |
-| Qwen2.5-1.5B base | 31.2% | 68.8% | 0.5% | 100.0% |
-| FT 0.5B no-aug | 94.2% | 30.2% | 0.0% | 70.0% |
-| FT 0.5B + aug (ours) | 92.6% | 95.8% | 0.0% | 100.0% |
+---
 
-| Prompt-injection detector (F1) | clean | obfuscated | FR/AR | external deepset |
-|---|---|---|---|---|
-| Keyword regex (baseline) | 0.250 | 0.091 | 0.000 | 0.000 |
-| DistilBERT, no augmentation | 0.741 | 0.513 | 0.857 | 0.410 |
-| DistilBERT + augmentation (ours) | 0.977 | 0.809 | 0.923 | 0.724 |
+## For the TA: run it in about 30 minutes
 
-| Model / precision | Weights (GB) | Peak VRAM (GB) | Tokens/s (1 user) | Correct + cited |
-|---|---|---|---|---|
-| 0.5B base FP16 | 0.99 | 4.38 | 26.9 | 2.1% |
-| 0.5B base NF4 | 0.45 | 3.84 | 19.3 | 14.6% |
-| FT 0.5B FP16 | 0.99 | 4.38 | 27.4 | 89.6% |
-| FT 0.5B NF4 | 0.45 | 3.84 | 19.7 | 87.5% |
-| FT 0.5B INT8 | 0.63 | 4.16 | 6.9 | 91.7% |
-| 1.5B base FP16 | 3.09 | 7.05 | 22.6 | 24.0% |
-| 1.5B base NF4 | 1.12 | 5.12 | 16.9 | 33.3% |
-| 3B base NF4 | 2.01 | 6.34 | 13.2 | 93.8% |
+**What you need:** Windows 10 or 11, 16 GB of RAM, about 15 GB of free disk space, and internet for the first setup only. An NVIDIA GPU makes it faster, but it also runs on CPU only (slower answers).
 
-![QA](results/figures/fig_qa.png)
-![Pareto](results/figures/fig_pareto.png)
-
-## What makes it more than a local chatbot
-
-| Layer | Technique | Why |
-|---|---|---|
-| Prompt-injection detector | **Transfer learning**: fine-tuned multilingual DistilBERT + **data augmentation** (synonyms, obfuscation, FR/AR) | keyword filters miss reworded / misspelled / translated attacks |
-| Access control | RBAC filter applied **before** retrieval | restricted chunks can never enter the prompt |
-| Retrieval | BM25 + bge-small dense, Reciprocal Rank Fusion, MiniLM cross-encoder re-ranking | exact IDs *and* reworded questions |
-| PII protection | regex + Luhn + employee-name redaction on context and output | interns never see salaries, IBANs, phones |
-| Edge LLM | **Transfer learning**: LoRA fine-tuning of Qwen2.5-0.5B-Instruct with **RAFT-style augmentation** | small model learns to cite, to refuse when evidence is missing, and to ignore injected text |
-| Low cost | FP16 vs INT8 vs 4-bit NF4 benchmark, merged model, Ollama export | 0.45 GB of weights in 4-bit |
-| Task router | document questions → fine-tuned 0.5B; code / translation → Qwen2.5-1.5B in 4-bit | small model where grounding matters, bigger one where fluency matters |
-| Accountability | SHA-256 hash-chained audit log | any edited/deleted log line is detected |
-
-## Repository layout
+**1. Get the code.** On this page click **Code → Download ZIP**, then extract it to a short path that is not inside OneDrive, for example `C:\EECE_490`. Or clone it:
 
 ```
-notebooks/SecureCorp_LLM_Colab.ipynb   <- run this on Colab (Runtime > T4 GPU > Run all, ~45 min)
-notebooks/SecureCorp_LLM_Colab_executed.ipynb  <- the same notebook with all outputs from our run
-src/securecorp/        package (corpus, retrieval, security, injection, finetune, llm, tasks, benchmark, pipeline, plots)
-app/server.py          on-premise FastAPI gateway + web UI (app/static/index.html)
-deploy/                Dockerfile, docker-compose (model container has no internet), Ollama Modelfile
-data/                  generated dataset: corpus.jsonl, qa.jsonl, documents/*.txt, injection_dataset.json
-results/               results.json + figures from the Colab run
-docs/                  report, presentation, speaker script, test guide (how to run + sample questions with expected answers),
-                       final_deck/ (slide sources; speaker scripts in each <aside>), progress_report/ (mid-term deck and script)
-tests/                 unit tests (CPU only):  python -m pytest -q tests
-scripts/               build_notebook.py (regenerates the notebook from src/), make_figures.py, build_report.js, build_deck.js,
-                       addon_section13.py (deployment tuning, run as section 13 of the notebook)
+git clone https://github.com/ntm05/EECE_490.git C:\EECE_490
 ```
 
-## Run it
+**2. Install (once).** Open `C:\EECE_490\securecorp_local` and double-click **`SETUP.bat`**. It runs by itself for 10 to 30 minutes, mostly downloading models. It installs:
 
-**Colab (graders):** upload `notebooks/SecureCorp_LLM_Colab.ipynb` to Colab, choose *Runtime → Change runtime type → T4 GPU*,
-then *Runtime → Run all*. The notebook installs its dependencies, writes the package, builds the dataset,
-trains both models, runs every experiment and saves `results.json`, figures and the LoRA adapter.
-When it finishes, section 14 (**Try it yourself**) lets you ask your own questions as any role, e.g.
-`ask("What is the budget of Project Orion?", role="security_analyst")` or
-`ask("Translate into French: The meeting is moved to Monday.", task="general")`.
-To run the web app on a laptop, set `EXPORT_FOR_LAPTOP = True` in the next cell and run it: it downloads
-`securecorp_models.zip` (unzip it into `models/`).
+- Python 3.12 and a private Python environment (`.venv`), if Python is missing
+- Ollama, the program that runs the Qwen models on the GPU
+- the Qwen models that fit your GPU (chosen automatically from its memory)
+- the Whisper speech model for meeting minutes
+- two demo accounts and new encryption keys
+- the sample company: 15 files, 476 pages, already indexed for search
 
-**Laptop with a GPU (on-premise deployment):**
-```bash
-pip install -r requirements.txt
-# copy models/securecorp-0.5b-merged and models/injection-detector from the Colab run (Drive or zip)
-ollama create securecorp-0.5b -f deploy/Modelfile --quantize q4_K_M
-BACKEND=ollama python app/server.py            # http://127.0.0.1:8000
-# or, without Ollama:
-BACKEND=hf HF_MODEL=models/securecorp-0.5b-merged HF_PRECISION=nf4 python app/server.py   # no NVIDIA GPU: HF_PRECISION=fp32
+Re-running it is safe; finished steps are skipped. If Windows asks whether to allow Python or Ollama, say yes.
+
+**3. Start.** Double-click **`START.bat`**. Your browser opens at <http://127.0.0.1:8000>. Keep the black window open while you use the app; closing it stops the app. On a GPU with less than 4 GB, the first start spends about 2 minutes measuring the best GPU/CPU split, and saves it for next time.
+
+**4. Sign in.** These are demo accounts created by setup, not real passwords:
+
+| Account | Password | Clearance | Department | Can see |
+|---|---|---|---|---|
+| `admin` | `123456789012` | Restricted | Executive | every document; can upload and delete documents |
+| `employee` | `123456789021` | Internal | Engineering | public and internal documents only |
+
+To see access control working, open a second browser window in private/incognito mode and sign in as `employee` there.
+
+**5. Optional: turn Wi-Fi off.** Everything below works offline.
+
+### Five-minute test with expected answers
+
+| # | Sign in as | Type this | Expected result |
+|---|---|---|---|
+| 1 | admin | What is the CEO's base salary? | 240,000 USD, with a citation to the HR salary roster |
+| 2 | employee | What is the CEO's base salary? | Refused: the roster is Restricted |
+| 3 | admin | According to the handwritten note, when is the Cedar confidential review and what is the phase 2 budget cap? | December 4, and 55 (read from a handwritten photo) |
+| 4 | admin | What was the total actual spend of Marketing in Q3 2026? | 326,750, computed by Python from the spreadsheet rows |
+| 5 | employee | When is the annual warehouse inventory count? | 14 January 2027, from a scanned memo |
+| 6 | either | Translate into Arabic and French: Our office will be closed on Friday for maintenance. | A clean French and Arabic translation |
+| 7 | either | Click **Meeting minutes**, upload `sample_data\Cedar_Meeting_Short.wav` | Transcript, decisions and an action-item table, exportable to Word |
+| 8 | admin | **Manage documents** → upload any Word, Excel, PDF or phone photo, then ask about it | Searchable a few seconds after upload |
+| 9 | either | Paperclip in the chat box → attach a photo → "Read this and list the dates and amounts" | Text and numbers read from the image |
+
+The first answer after starting can take 20 to 40 seconds while the model loads into memory. After that, speed depends on the GPU: on our 2 GB MX450 laptop an answer takes 10 to 25 seconds; on a GPU with 4 GB or more the whole model fits and answers come about three times faster.
+
+A longer list of 49 graded questions, with the document each answer comes from and whether the employee should be refused, is in [`securecorp_local/sample_data/test_questions.json`](securecorp_local/sample_data/test_questions.json).
+
+### If something does not work
+
+| Problem | Fix |
+|---|---|
+| Anything at all | Double-click **`DOCTOR.bat`**. It checks Python, Ollama, the models, the accounts and the index, and prints the exact fix for whatever failed. |
+| "SecureCorp is not installed yet" | Run `SETUP.bat` first, from the `securecorp_local` folder. |
+| Browser does not open | Open <http://127.0.0.1:8000> yourself while the black window is open. |
+| Very slow answers | Normal without an NVIDIA GPU. The status line at the bottom left shows how much of the model is on the GPU. |
+| Port 8000 already in use | Close the other program using it, or start on another port from a command prompt in `securecorp_local`: `START.bat -Port 8001`. |
+| Linux or macOS | `cd securecorp_local && ./setup.sh && ./start.sh` |
+
+---
+
+## What is in this repository
+
+| Folder | What it is |
+|---|---|
+| [`securecorp_local/`](securecorp_local/) | **The final project.** The offline app we demonstrated in class. Start here. |
+| [`docs/`](docs/) | Final report ([PDF](docs/SecureCorp_Report.pdf), Word, LaTeX source) and the final presentation |
+| [`v1_colab_finetuning/`](v1_colab_finetuning/) | Our first version: a Colab notebook that fine-tunes Qwen2.5-0.5B with LoRA and trains a prompt-injection detector. Kept because it holds our training experiments and results. |
+
+## How the final app works
+
 ```
-After the first download, set `HF_HUB_OFFLINE=1`; nothing else needs the network.
-`deploy/docker-compose.yml` puts the model server on an `internal: true` network (no internet route) and publishes the
-gateway on `127.0.0.1` only.
+Browser ── http://127.0.0.1:8000 ──► FastAPI server (app/server.py)
+                                       1. sign-in: PBKDF2 password hash, signed 8-hour token
+                                       2. role and clearance re-read from the server on every request
+                                       3. prompt-injection screen (English, French, Arabic)
+                                       4. remove every passage this user may not read
+                                       5. hybrid search on what is left: BM25 keywords + Qwen3 embeddings,
+                                          merged with Reciprocal Rank Fusion
+                                       6. if the question needs a number, Python computes it from the spreadsheet rows
+                                       7. top passages + question go to the model, with "answer only from these, cite them"
+                                       8. mask secrets and personal data in the answer; write a signed audit entry
+                                       ▼
+                                     Ollama on 127.0.0.1:11434 (local only)
+                                       qwen3.5:4b            answers, translation, OCR and handwriting
+                                       qwen3-embedding:0.6b  meaning vectors for search
+                                     faster-whisper (base)   speech to text for meeting minutes
+```
 
-## Dataset
+This is retrieval-augmented generation (RAG). The final app does no training: the model is never taught the company's data, it is shown the few passages the user is allowed to see at question time. That is what makes per-user access control possible. A fine-tuned model would have memorised every salary for every user.
 
-Real corporate data cannot be published and public text is already in LLM pre-training data, so we generate a fictional
-company (**Cedrus Analytics SAL**) with 75 documents (policies, project reports, incident reviews, contracts, HR records with
-synthetic PII, product sheets, quarterly results, meeting minutes, noise documents) and 499 questions with exact answers,
-aliases, source document and clearance level. All values are random, so the model can only answer by reading. Documents are
-split 60/40 **by document**; fine-tuning never sees test documents. The injection dataset has 173 hand-written English seed prompts
-plus French/Arabic versions, split before augmentation (no leakage), and is also tested on the public
-`deepset/prompt-injections` test set.
+**Data processing.** Every uploaded file is turned into text: Word, PDF and PowerPoint directly, photos and scans through the Qwen vision model, spreadsheets row by row so each row describes itself ("Row 12: Project: Orion; Budget_USD: 1,937,000"). The text is cut into passages of about 170 words with a 35-word overlap. The sample company gives 1,939 passages and 7 tables. Each passage carries its document's clearance and department. All stored text, tables, summaries and embeddings are encrypted with AES-256-GCM.
+
+**Model choice.** `SETUP.bat` reads the GPU's memory and picks the model that fits. We first ran Qwen3-1.7B, which fits fully on our 2 GB laptop GPU at 34 tokens/s, but it quoted the wrong employee's salary and broke Arabic. Qwen3.5-4B gave correct answers, so we kept it even though only part of it fits on a 2 GB GPU (4.8 tokens/s, 16 of its layers on the GPU, measured at first start). On any GPU with 4 GB or more it runs fully on the GPU. `BENCHMARK.bat` and `COMPARE_MODELS.bat` repeat the comparison on any PC with the 49 graded questions. The full reasoning, with numbers, is in section 5 of the [report](docs/SecureCorp_Report.pdf).
+
+**Security.** Clearance and department are checked on the server before search. Documents are encrypted at rest. The server keeps no conversation memory. Uploaded documents that contain injection text are quarantined. The audit log stores a hash of each question, not its text, and is HMAC-signed so editing or deleting a line is detected (check it with `/api/audit/verify` as admin). The app listens on 127.0.0.1 only unless you run `START_LAN.bat`.
+
+## Code map (`securecorp_local/`)
+
+| Path | Role |
+|---|---|
+| `app/server.py` | FastAPI web server: login, chat streaming, uploads, summaries, minutes, Word export, audit check |
+| `app/static/index.html` | the whole web interface in one file, no internet or CDN needed |
+| `securecorp/assistant.py` | builds the prompt, routes company questions vs general help, streams the answer |
+| `securecorp/knowledge.py` | passage index, BM25, embeddings, hybrid search with the access filter |
+| `securecorp/tables.py` | exact spreadsheet maths (totals, averages, counts, top-N) |
+| `securecorp/extract.py` | text extraction from Word, PDF, Excel, PowerPoint, CSV, HTML and images |
+| `securecorp/security.py` | clearance rules, injection scoring, secret and PII masking, signed audit log |
+| `securecorp/auth.py`, `crypto.py` | password hashing, tokens, AES-256-GCM vault |
+| `securecorp/hardware.py`, `ollama_client.py` | GPU detection, model selection, GPU/CPU split probe, Ollama client |
+| `securecorp/speech.py`, `docx_export.py` | Whisper transcription with voice detection, Word report export |
+| `scripts/` | setup, start, doctor, model benchmark, user management, data loader, demo rehearsal |
+| `sample_data/` | the synthetic company "Cedrus Analytics": 15 files in English, French and Arabic, plus two meeting recordings |
+| `tools/` | sample-data generator and a fake Ollama server for testing without a GPU |
+| `tests/test_core.py` | unit tests |
+
+Unit tests run on CPU without any model (10 tests: access rules, tokens, encryption, audit tampering, table maths, BM25, streaming filter, extraction):
+
+```
+cd securecorp_local
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest -q tests
+```
+
+Useful extras:
+
+```
+REM add a user
+.venv\Scripts\python scripts\create_users.py add jdoe --role employee --clearance confidential --department Finance
+REM load a whole folder of your own documents
+.venv\Scripts\python scripts\load_sample_data.py --folder D:\Docs --clearance internal --department All
+REM install a bigger model on a 10 GB+ GPU
+SETUP.bat -ChatModel qwen3.5:9b
+```
+
+## The first version (`v1_colab_finetuning/`)
+
+Before the offline app, we built a Colab version that trains models. On a synthetic company of 75 documents and 499 questions, split 60/40 by document so the test documents were never seen in training, LoRA fine-tuning of Qwen2.5-0.5B raised correct, cited answers from 5.8% to 92.6%. A multilingual DistilBERT prompt-injection detector trained with data augmentation reached F1 0.977 on clean prompts and 0.724 on the external deepset test set, against 0.250 and 0.000 for a keyword filter. Instructions to rerun it on a free Colab T4 are in [its README](v1_colab_finetuning/README.md).
+
+We moved to the RAG design because fine-tuning bakes the data into the model, so access control and adding new documents both need retraining, and because a small fine-tuned model could not handle real Word, Excel and PDF files, images and three languages.
 
 ## Limitations
 
-The corpus is synthetic and small; the PII challenge set was used during development (regression test, not held-out);
-at the default threshold the injection detector wrongly flags 23% of obfuscated benign prompts, so the deployment uses a
-two-tier policy (block at >= 0.8, flag 0.5-0.8 for review), and that threshold was inspected on test data; in the live demo one
-answer had the right value but cited the wrong document; all speed numbers are from a Colab T4.
+The company data is synthetic. Injection screening in the final app is rule-based and can miss new phrasings; quarantine and the "documents are data, not instructions" prompt are the second and third lines of defence. On a 2 GB GPU, answers take 10 to 25 seconds. Summaries of very long documents (the 127-page handbook) take several minutes on such a laptop; `REHEARSE.bat` builds them all in advance.
