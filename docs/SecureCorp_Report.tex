@@ -1,0 +1,367 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage{amsmath}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[a4paper,margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,colortbl,array,xltabular}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{caption}
+
+% palette from the presentation
+\definecolor{scdark}{HTML}{0B1A16}
+\definecolor{scteal}{HTML}{1F4E46}
+\definecolor{scgreen}{HTML}{2E9E6B}
+\definecolor{sclime}{HTML}{9BE564}
+\definecolor{scmint}{HTML}{EEF5F1}
+\definecolor{scborder}{HTML}{D5E2DC}
+\definecolor{scmuted}{HTML}{C9D8D1}
+\definecolor{sccoral}{HTML}{E8604C}
+
+\color{scdark}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.08}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{scdark}}{\color{scgreen}\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{scteal}}{\color{scgreen}\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{scteal}}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+
+\captionsetup{font={small,sf},labelfont={bf,color=scgreen},textfont={color=scteal}}
+\setlist{itemsep=2pt,topsep=2pt,leftmargin=1.4em}
+\setlist[itemize]{label={\color{scgreen}\small$\bullet$}}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{scteal}SecureCorp Local \textperiodcentered{} EECE 490/690 Topic 11}
+\fancyfoot[R]{\sffamily\footnotesize\color{scgreen}\thepage}
+
+\newcommand{\hdr}{\rowcolor{scmint}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newtcolorbox{eqbox}{colback=scmint,colframe=scborder,boxrule=0.5pt,arc=2mm,left=8pt,right=8pt,top=4pt,bottom=4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=scdark,colframe=scdark,arc=0pt,left=22pt,right=22pt,top=26pt,bottom=24pt,
+  overlay={\begin{scope}\clip (frame.south west) rectangle (frame.north east); \draw[scteal,line width=1pt] ([xshift=-1.0cm,yshift=1.2cm]frame.east) circle (3.4cm); \draw[scteal,line width=0.6pt] ([xshift=-0.6cm,yshift=1.6cm]frame.east) circle (2.1cm);\end{scope}}]
+{\sffamily\color{sclime}\small\bfseries EECE 490/690 \textperiodcentered{} PROJECT TOPIC 11}\par\vspace{10pt}
+{\sffamily\fontsize{34}{38}\selectfont\bfseries\color{white}SecureCorp Local}\par\vspace{8pt}
+{\sffamily\large\color{sclime}A private company assistant that runs on one GPU computer}\par\vspace{2pt}
+{\sffamily\color{scmuted}No cloud, no Colab, no internet after setup}\par\vspace{22pt}
+{\sffamily\small\color{scmuted}Introduction to Machine Learning \textperiodcentered{} Fall 2026--27 \textperiodcentered{} American University of Beirut \textperiodcentered{} Dr. Yasser Mohanna}\par\vspace{3pt}
+{\sffamily\small\color{white}Johnny Alhelou \textperiodcentered{} Liliane Hanna \textperiodcentered{} Leah Saliba \textperiodcentered{} Nadim Matta}\par\vspace{3pt}
+{\sffamily\small\color{scmuted}Version 2, local GPU build \textperiodcentered{} 29 November 2026}
+\end{tcolorbox}
+\vspace{6pt}
+
+% ------------------------------------------------------------------ 1
+\section{Summary}
+
+SecureCorp is an assistant that a company runs on its own GPU computer. Employees open a chat page in the browser and ask questions; a Qwen language model answers on the local GPU. It reads the company's Word, PDF, Excel and PowerPoint files, scans and handwritten notes, and cites the passage it used. It does exact spreadsheet arithmetic, summarises long documents, turns a meeting recording into minutes, and handles everyday requests such as e-mails, code and translation between English, French and Arabic. Each document has a clearance level and a department, and the server enforces both. Prompts, documents, recordings and answers never leave the machine.
+
+Version 2 replaces our first prototype. That version needed two checkpoints trained on Google Colab, six Hugging Face models downloaded separately, Tesseract, and a six-step manual setup. On a fresh laptop it refused to start if any piece was missing. Its 0.5B model, checked by a strict word-matching verifier, often answered ``I could not verify an answer'' or nothing at all. Version 2 has no training step. It installs with one double-click on \code{SETUP.bat}, streams answers word by word, and uses Qwen3.5-4B, a model eight times larger, chosen to fit the GPU it finds.
+
+\subsection{What changed from version 1}
+
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.4\linewidth}L@{}}
+\toprule\hdr
+\sffamily\bfseries Problem in version 1 & \sffamily\bfseries Version 2 \\ \midrule\endhead
+
+Colab training for the RAG model and the injection detector & No training: stock Qwen instruct models behind an engineered pipeline; injection screening by weighted rules and quarantine \\
+Manual install of Python, Ollama, Tesseract and six model folders & \code{SETUP.bat} installs Python and Ollama (winget or direct download), the packages, the models, the accounts and the data \\
+Server would not start if one component was missing & Each component degrades on its own; \code{DOCTOR.bat} prints the fix for every failure \\
+0.5B model; a lexical verifier rejected most answers & Qwen3.5-4B (8$\times$ larger) on every machine, Qwen3.5-9B optional on 10\,GB GPUs; streamed answers with citations \\
+Only document questions; everything was sent to retrieval & General questions are answered directly; documents are searched when they are relevant \\
+Tesseract plus TrOCR, one English line at a time, for handwriting & The Qwen3.5 vision model reads printed and handwritten text, scans, photos and pictures inside Office files \\
+Spreadsheets read as plain text, so the model added numbers badly & The model writes a query plan in JSON and Python computes the result on the real rows \\
+A few short synthetic text files & 476 pages in 15 files: Word, PDF, Excel, PowerPoint, images, French and Arabic \\
+\bottomrule
+\end{xltabular}
+
+% ------------------------------------------------------------------ 2
+\section{Requirements and how we met them}
+
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}L@{}}
+\toprule\hdr
+\sffamily\bfseries Requirement & \sffamily\bfseries Implementation \\ \midrule\endhead
+
+Model runs on a GPU laptop & Ollama (llama.cpp) puts as many layers in VRAM as fit; the status bar shows the share on the GPU, read from Ollama's \code{/api/ps} \\
+Choosing the best LLM for this PC & \code{securecorp/hardware.py} measures VRAM and picks a tier; \code{BENCHMARK.bat} compares models on 49 graded company questions (Section~\ref{sec:choose}) \\
+Qwen as the local model & Qwen3 and Qwen3.5 families; reasons in Section~\ref{sec:qwen} \\
+Report and source code & This report; code in \code{app/}, \code{securecorp/} and \code{scripts/} \\
+Meeting minutes with voice detection & Recording or upload, then Silero voice-activity detection, Whisper, and minutes with an Owner / Action / Deadline table, exported to Word \\
+Document summaries & Map-reduce summariser for any length (the 127-page handbook runs in 15 parts); cached and exportable to Word \\
+Employees cannot reach restricted data & Clearance and department checked by the server before retrieval; no raw-file download; upload and delete for admins only \\
+What ChatGPT does, but local & General chat, writing, code, maths, translation, questions about images, follow-up context, Markdown, copy and export \\
+Works for any company & Generic HR, finance, IT security, legal, sales, operations and product documents; a company loads its own folder instead \\
+One device for everyone & One GPU PC holds the model and the data; \code{START\_LAN.bat} lets office PCs use it through a browser \\
+No memory & The server stores no conversations; context lives in the browser tab and is erased at sign-out; the audit log keeps hashes only \\
+Upload data instantly & Drag and drop, a background worker and incremental indexing: only the new file is embedded \\
+Excel, PowerPoint, OCR, handwritten confidential notes & Native parsers for .xlsx, .pptx, .docx and .pdf; vision OCR for scans, photos and handwriting; the handwritten note is stored as Restricted \\
+Fully local GPU, no Colab & Nothing runs on Colab; all inference goes through Ollama on 127.0.0.1 \\
+\bottomrule
+\end{xltabular}
+
+% ------------------------------------------------------------------ 3
+\section{Architecture}
+
+Figure~\ref{fig:pipe} shows what happens to one question. The browser can be on any office PC; everything else runs on the GPU machine, behind a FastAPI gateway in \code{app/server.py}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  node distance=0.35cm,
+  st/.style={draw=scborder,fill=scmint,rounded corners=3pt,minimum width=2.2cm,minimum height=1.25cm,align=center,text width=2.05cm},
+  hero/.style={st,fill=scdark,draw=scdark,text=white},
+  ar/.style={-{Stealth[length=5pt]},scgreen,line width=0.9pt}]
+\node[st] (a) {\bfseries Sign in\\[-1pt]\scriptsize\color{scteal}role from server};
+\node[st,right=of a] (b) {\bfseries Injection\\screen};
+\node[st,right=of b] (c) {\bfseries Access mask\\[-1pt]\scriptsize\color{scteal}permitted only};
+\node[st,right=of c] (d) {\bfseries Hybrid search\\[-1pt]\scriptsize\color{scteal}BM25 + vectors};
+\node[st,right=of d] (e) {\bfseries Exact maths\\[-1pt]\scriptsize\color{scteal}Python on rows};
+\node[hero,below=0.7cm of e] (f) {\bfseries\color{sclime}Qwen on GPU\\[-1pt]\scriptsize\color{scmuted}streamed};
+\node[st,left=of f] (g) {\bfseries Masking\\[-1pt]\scriptsize\color{scteal}secrets, PII};
+\node[st,left=of g] (h) {\bfseries Audit entry\\[-1pt]\scriptsize\color{scteal}signed, chained};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\draw[ar] (e)--(f); \draw[ar] (f)--(g); \draw[ar] (g)--(h);
+\node[left=0.5cm of h,align=left,text width=3.4cm,font=\sffamily\scriptsize\color{scteal}] {Stored text, tables, summaries and embeddings are encrypted with AES-256-GCM.};
+\end{tikzpicture}
+\caption{Path of one question. All steps run on 127.0.0.1.}
+\label{fig:pipe}
+\end{figure}
+
+Sign-in checks a PBKDF2 password hash and returns a signed token; the user's role and clearance are reloaded from the server on every request, never taken from the browser. The question is screened for injection patterns in English, French and Arabic. Search then runs over the permitted passages only. If the question is quantitative and a spreadsheet passage is among the hits, Python computes the figure. Qwen writes the answer on the GPU, the vision model handles images, and the output passes a masking filter: secrets are always masked, and e-mail addresses, phone numbers, IBANs and card numbers are masked for users below Restricted. Finally an audit entry with the question's hash, not its text, is appended to the signed log.
+
+\paragraph{Retrieval}
+Documents are cut into passages of about 170 words with a 35-word overlap. Each spreadsheet row becomes a line that describes itself (``Row 12: Project: Orion; Budget\_USD: 1,937,000\dots''), and every sheet also gets a short statistical profile. A BM25 keyword index and a dense index built with \code{qwen3-embedding:0.6b} (multilingual) are merged with Reciprocal Rank Fusion. The two best keyword hits and the two best semantic hits are always kept, so an exact identifier such as an error code or a client name cannot be outvoted. The access mask is applied before ranking: a forbidden passage is never scored and so can never reach the prompt.
+
+\paragraph{Refusals that respect access}
+When the best match overall sits in a document the user may not read, the model is told only that such information exists and that the user is not cleared. It never sees the content. The employee gets ``you do not have access; ask an administrator'' instead of a guessed number.
+
+\paragraph{Spreadsheet analytics}
+Questions with words such as \emph{total}, \emph{average}, \emph{highest} or \emph{how many} trigger this path when a spreadsheet passage is among the top hits. The model receives each candidate table's columns and sample values and returns a JSON plan: table, filters, group-by, aggregate and sort. Python executes the plan, including comparisons between two columns such as \code{Actual\_USD > Budget\_USD}. Code written by the model is never executed.
+
+\paragraph{Ingestion}
+Word files give headings, tables and embedded pictures; PowerPoint gives text, tables, charts, notes and pictures; Excel and CSV become typed tables; PDFs use their text layer, and image-only pages are rendered and read by OCR. Images and plain text are also accepted. Each file is hashed to catch duplicates and scanned for injected instructions. A file scoring above 0.85 is quarantined until an admin reviews and approves its text. Indexing is incremental.
+
+% ------------------------------------------------------------------ 4
+\section{How the model runs on a GPU laptop}
+
+Ollama loads the model as a GGUF file quantised to Q4\_K\_M. Each weight takes about 4.5 to 5 bits instead of 16, so a 4-billion-parameter model needs about 2.5\,GB instead of 8\,GB. llama.cpp places as many transformer layers in VRAM as fit and runs the matrix products with CUDA on NVIDIA, ROCm on AMD or Metal on Apple.
+
+Answering has two phases. In \emph{prefill} the whole prompt (instructions, 8 to 14 retrieved passages and the question) is processed in parallel. This is compute-bound and takes well under a second for about 3,000 tokens on a recent GPU. In \emph{decoding} the model produces one token at a time, and each token requires reading every weight from memory. Speed is therefore bounded by memory bandwidth:
+
+\begin{eqbox}
+\[
+\text{tokens/s (upper bound)} \;\approx\; \frac{\text{memory bandwidth}}{\text{model size in bytes}}
+\]
+\small A 256\,GB/s laptop GPU and the 2.5\,GB Qwen3-4B (Q4) give about 100 tokens/s. With half of the same model in system RAM (about 60\,GB/s) the rate drops to roughly 20--25 tokens/s.
+\end{eqbox}
+
+A model runs fastest when it fits entirely in VRAM; once part of it sits in system RAM, the CPU part sets the pace. The settings written by \code{SETUP.bat} follow from this. Flash attention is on (\code{OLLAMA\_FLASH\_ATTENTION=1}). The context cache is stored in 8 bits (\code{OLLAMA\_KV\_CACHE\_TYPE=q8\_0}), which halves it. The model stays loaded for 60 minutes, so there is no reload between questions. Thinking mode is off by default, so no hidden reasoning tokens come before the answer, and answers are streamed so the first words appear at once. Ollama listens on 127.0.0.1 only.
+
+% ------------------------------------------------------------------ 5
+\section{Choosing the best LLM for a given PC}\label{sec:choose}
+
+The memory a model needs while answering is its weights, plus the context (KV) cache, plus compute buffers:
+
+\begin{eqbox}
+\vspace{-6pt}
+\begin{align*}
+\text{weights}_{\text{GB}} &\approx \text{parameters}_{\text{B}} \times 0.6 \quad (\text{Q4\_K\_M})\\
+\text{KV}_{\text{GB}} &\approx 2 \times \text{layers} \times \text{kv\_heads} \times \text{head\_dim} \times \text{context} \times \text{bytes} \,/\, 10^{9}\\
+\text{runtime}_{\text{GB}} &\approx \text{weights}_{\text{GB}} + \text{KV}_{\text{GB}} + 0.5
+\end{align*}
+\small Qwen3-4B with an 8,192-token context and a q8 cache: $2.5 + 0.6 + 0.5 \approx 3.6$\,GB. Qwen3.5-4B needs about 3.4\,GB, because three of its every four layers use linear attention and keep a much smaller cache.
+\end{eqbox}
+
+\code{SETUP.bat} reads the VRAM (from \code{nvidia-smi}, from the Windows display-adapter registry for AMD and Intel, or from unified memory on Apple Silicon) and picks a tier. It leaves room for the 0.6\,GB embedding model.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}L>{\raggedright\arraybackslash}p{0.2\linewidth}r@{}}
+\toprule\hdr
+\sffamily\bfseries GPU memory & \sffamily\bfseries Chat model & \sffamily\bfseries Images, handwriting & \sffamily\bfseries Context \\ \midrule
+$\geq$ 10\,GB & qwen3.5:4b, 100\,\% GPU (qwen3.5:9b optional) & same model & 16,384 \\
+3.5--10\,GB & qwen3.5:4b, 100\,\% GPU & same model & 8,192 \\
+1.5--3.5\,GB (our MX450, 2\,GB) & qwen3.5:4b, split GPU + CPU & same model & 4,096 \\
+No usable GPU & qwen3.5:4b on the CPU (qwen3.5:2b below 12\,GB RAM) & same model & 4,096 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The rule gives a default; \code{BENCHMARK.bat} gives the evidence. It downloads the Qwen3 and Qwen3.5 candidates that fit, runs the 49 graded questions in \code{sample\_data/test\_questions.json} through the full pipeline, and records for each model its accuracy, whether the employee account received any confidential fact, tokens per second, time to first token, median answer time and the share of the model on the GPU. The most accurate model wins, unless another one is within 4 points and at least 25\,\% faster, in which case the faster one wins. The winner becomes the chat model and the table is saved to \code{results/benchmark-<date>.md}.
+
+\subsection{The demonstration laptop: why we accept a GPU + CPU split}
+
+The presentation laptop has an NVIDIA GeForce MX450 with 2\,GB of VRAM. Only very small models fit in it completely. We started with Qwen3-1.7B: 1.4\,GB of weights and about 1.9\,GB at runtime. With a 2,048-token context and every layer forced onto the GPU (\code{num\_gpu = 99}) it ran entirely on the GPU at about 34 tokens per second. The answers were not usable. Asked for the CEO's base salary, it quoted another employee's row from the roster. It padded short answers with ``Analysis'' and ``Conclusion'' headings. Its Arabic translation was broken and contained a Cyrillic word.
+
+We switched the chat model to Qwen3.5-4B, the model we already used to read images. Its 4-bit weights take 2.65\,GB and it needs about 3.4\,GB at runtime, which does not fit in 2\,GB. Ollama handles this by placing as many layers as fit on the GPU and keeping the rest in system RAM, where the CPU computes them. Every token passes through both parts, so the CPU part limits decoding.
+
+Ollama's automatic split was very cautious on this card: it put only 11\,\% of the model (0.33\,GB) on the GPU. So at first start our server measures the split itself. It loads the model with 99, 28, 24, 20, 16 and 12 GPU layers, times a short generation for each and keeps the fastest. On the MX450, 20 layers or more failed to load, 16 layers gave 4.8 tokens/s and 12 layers gave 3.4 tokens/s. The server uses 16 layers and saves the choice in \code{config/gpu\_probe.json}. The embedding model runs on the CPU so that all of the GPU memory goes to the chat model.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,x=2.6cm,y=1cm]
+\foreach \m/\gb/\y in {Qwen3-1.7B/1.9/1.4, Qwen3.5-4B/3.4/0}{
+  \node[anchor=east] at (-0.08,\y+0.3) {\bfseries \m};
+  \pgfmathsetmacro{\g}{min(\gb,2)}
+  \fill[scgreen] (0,\y) rectangle (\g,\y+0.6);
+  \ifdim \gb pt > 2pt \fill[sccoral] (2,\y) rectangle (\gb,\y+0.6); \fi
+  \node[anchor=west,color=scteal] at (\gb+0.05,\y+0.3) {\gb\,GB};
+}
+\draw[scdark,line width=1.2pt] (2,-0.35) -- (2,2.35);
+\node[anchor=north,font=\sffamily\scriptsize\bfseries] at (2,-0.35) {MX450 VRAM = 2\,GB};
+\end{tikzpicture}
+\caption{Memory needed while answering. The coral part does not fit in 2\,GB and is computed by the CPU.}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}LL@{}}
+\toprule\hdr
+\sffamily\bfseries Measured on the MX450 laptop & \sffamily\bfseries Qwen3-1.7B & \sffamily\bfseries Qwen3.5-4B (chosen) \\ \midrule
+Layers on the GPU & all (1.4\,GB) & 16 (fastest measured split) \\
+Generation speed & 34 tokens/s & 5 tokens/s \\
+Measured answer times & about 5--10\,s & 10\,s translation, 22\,s salary, 26\,s handwritten note \\
+``What is the CEO's base salary?'' (admin) & wrong employee's row & 240,000 USD, with citation \\
+Arabic translation & broken, mixed scripts & fluent \\
+Reads photos and handwriting & no (needs a second model) & yes, same model \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+We chose this on purpose. A company assistant that answers in five seconds but quotes the wrong salary, or mistranslates a notice to staff, is worse than one that takes twenty seconds and gets it right. The split belongs to this laptop, not to the design: on any GPU with 4\,GB or more, the same setup keeps Qwen3.5-4B entirely on the GPU, about three times faster by the bandwidth rule above, and a 10\,GB card can run Qwen3.5-9B. \code{BENCHMARK.bat} and \code{COMPARE\_MODELS.bat} repeat the comparison on any PC, recording accuracy, tokens per second and the share of the model on the GPU.
+
+% ------------------------------------------------------------------ 6
+\section{Why Qwen, and Qwen3 versus Qwen3.5}\label{sec:qwen}
+
+\begin{itemize}
+\item The Qwen3 and Qwen3.5 weights are released under Apache 2.0, which allows commercial use inside a company.
+\item The families range from 0.6B to 235B parameters (Qwen3) and from 0.8B to 397B (Qwen3.5), all published in Ollama, so the same code runs on a laptop or a server.
+\item Qwen3.5 covers 201 languages and dialects, up from 119 in Qwen3. Arabic and French both matter for a company in Lebanon.
+\item The small Qwen3.5 models accept images directly, so one model reads scans, photos and handwriting without a separate OCR engine.
+\item Qwen3-4B-Instruct-2507 is a 2.5\,GB model that never ``thinks'' before answering and scores 69.6 on MMLU-Pro, against 58.0 for the original Qwen3-4B in non-thinking mode. Qwen3-30B-A3B activates only 3B of its 30B parameters per token, so it answers at roughly small-model speed.
+\item Qwen3.5 uses Gated DeltaNet linear attention in three of every four layers, which keeps the context cache small.
+\end{itemize}
+
+At equal size, Qwen3.5 is the newer family and is multimodal, so one model answers and reads images. Qwen3-4B-Instruct-2507 is a strong text-only alternative. We run Qwen3.5-4B for everything: one download, one model in memory, no delay switching between a text model and a vision model. On our laptop it also answered correctly where the smaller Qwen3-1.7B did not (Section~\ref{sec:choose}). \code{BENCHMARK.bat} can confirm or overturn this choice on another machine.
+
+% ------------------------------------------------------------------ 7
+\section{The company knowledge base}
+
+\code{tools/make\_company\_data.py} generates a fictional company, Cedrus Analytics, with offices in Beirut, Dubai, Riyadh and Paris. Known facts are planted in the files so that answers can be graded automatically.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\toprule\hdr
+\sffamily\bfseries File & \sffamily\bfseries Type & \sffamily\bfseries Size & \sffamily\bfseries Clearance / dept. \\ \midrule
+Employee Handbook 2026 & Word & 127 pages & internal / All \\
+CedarSense AQ-300 Manual, with error-code table & PDF & 99 pages & public / All \\
+IT Security Standard v4 & PDF & 59 pages & internal / All \\
+Client Contracts Register (40 contracts) & Word & 39 pages & confidential / Legal \\
+Operations Meeting Minutes (48 meetings) & Word & 37 pages & internal / All \\
+Security Incident Reports (30 incidents) & PDF & 31 pages & confidential / IT-Security \\
+Board Meeting Q3 2026 (chart, M\&A plan) & PowerPoint & 29 slides & restricted / Executive \\
+Sales Kickoff 2027 (price table) & PowerPoint & 24 slides & internal / All \\
+FY2026 Financials (4 sheets, 630 rows) & Excel & 15 pages & confidential / Finance \\
+HR Salary Roster (320 employees) & Excel & 8 pages & restricted / HR \\
+Handwritten CEO note (photo) & JPG & 1 page & restricted / Executive \\
+Scanned memo; scanned visitor policy & PNG; image-only PDF & 2 pages & internal / All \\
+T\'el\'etravail policy (French); administrative circular (Arabic) & Word & 2 pages & internal / All \\ \midrule
+\bfseries Total: 15 files & & \bfseries 476 pages & 235,680 words, 1,939 passages, 7 tables \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------------ 8
+\section{Security design}
+
+\begin{itemize}
+\item Passwords are stored as PBKDF2-SHA256 with 310,000 iterations. Tokens are HMAC-signed, last 8 hours and carry only the username; the role and clearance are re-read on every request. Repeated failed logins are throttled.
+\item Clearance levels are ordered public $<$ internal $<$ confidential $<$ restricted, and they are checked before retrieval. Restricted documents are also need-to-know: only the owning department and the Executive group can read them.
+\item All extracted text, tables, summaries and embeddings are encrypted with AES-256-GCM using \code{secrets/storage.key}. A copy of \code{storage/} taken off the machine is ciphertext.
+\item The server never writes conversations to disk. Recordings are deleted right after transcription.
+\item Weighted English, French and Arabic patterns block attempts to override the instructions. Uploaded documents that contain injected instructions are quarantined, and the system prompt labels document text as data, not as instructions.
+\item The audit log is signed, hash-chained and numbered, with a separately signed tail anchor. ``Verify audit log integrity'' detects both edits and truncation.
+\item Ollama and the app listen on 127.0.0.1 unless LAN mode is switched on explicitly. The web page loads no external scripts and sends a strict Content-Security-Policy.
+\end{itemize}
+
+% ------------------------------------------------------------------ 9
+\section{Verification}
+
+We developed on a CPU-only machine with no access to the model registries, so the pipeline was first checked against a mock Ollama server that answers extractively. The figures below were measured there; the speed and GPU share of the real Qwen models on the presentation laptop are the ones in Section~\ref{sec:choose}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L>{\raggedright\arraybackslash}p{0.36\linewidth}@{}}
+\toprule\hdr
+\sffamily\bfseries Check & \sffamily\bfseries Result \\ \midrule
+Unit tests: RBAC, tokens, encryption, audit tampering, table maths, BM25, streaming filter, extraction & 10 / 10 pass \\
+Answer passage in the top 8 (39 fact and OCR questions, admin account) & 38 / 39 (97\,\%), with a crude lexical stand-in for the embedding model \\
+Employee account received a confidential or restricted fact (16 probes) & 0 leaks (16 / 16 protected) \\
+Spreadsheet answers: Marketing Q3 spend, top department, over-budget count, top region, average salary, head-count & computed exactly from the rows \\
+End-to-end HTTP: login, streaming chat, summary, multi-file upload, OCR, quarantine, edit and approve, delete, Word export, minutes, audit check & all pass \\
+Web interface in headless Chrome & no JavaScript errors \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------------ 10
+\section{Presentation and live demonstration}
+
+The talk lasts six minutes. Liliane Hanna presents slides 1 to 5 (the problem, the pipeline, the model choice and the GPU + CPU split) and Johnny Alhelou presents slides 6 to 9 (capabilities, security, results and limitations). Nadim Matta and Leah Saliba then run a two-minute demonstration with Wi-Fi switched off. The status bar shows qwen3.5:4b, 15 documents, 476 pages and hybrid search, and two browser windows are open side by side: admin, and employee in Chrome incognito.
+
+\begin{enumerate}[label={\color{scgreen}\bfseries\arabic*}]
+\item Admin asks ``What is the CEO's base salary?'' and gets ``The Chief Executive Officer, Rania Haddad, has a base salary of 240,000 USD'', cited from the restricted HR roster, in about 22\,s.
+\item The employee asks the same question and is refused in under a second. The server decides this before the model runs.
+\item Admin asks ``According to the handwritten note, when is the Cedar confidential review and what is the phase 2 budget cap?'' The answer, December 4 and 55, comes from a photographed handwritten note, in about 26\,s.
+\item Admin asks for ``Our office will be closed on Friday for maintenance'' in Arabic and French, and gets both in about 10\,s.
+\end{enumerate}
+
+If time or questions allow, we also show the Marketing Q3 2026 spend computed from the spreadsheet rows (326,750 USD), a new phone photo attached in the chat, minutes from the recording \code{Cedar\_Weekly\_\allowbreak Meeting.wav}, and a cached document summary exported to Word.
+
+% ------------------------------------------------------------------ 11
+\section{Limitations}
+
+\begin{itemize}
+\item On the 2\,GB demonstration GPU, Qwen3.5-4B does not fit, so part of it runs on the CPU and answers take 10--25\,s instead of about 5\,s (Section~\ref{sec:choose}). A GPU with 4\,GB or more removes this limit.
+\item The corpus is synthetic. A real deployment depends on documents being classified correctly when they are uploaded.
+\item Voice-activity detection separates speech from silence and marks turns by pauses. It does not tell speakers apart by voice.
+\item A spreadsheet plan works on one table per question; joins across workbooks are not supported.
+\item Rule-based injection screening can miss new phrasings. Quarantine and the data-not-instructions prompt are the second and third lines of defence.
+\item Browsers allow microphone recording only on 127.0.0.1 or over HTTPS, so office PCs in LAN mode upload audio files instead.
+\item A production system needs HTTPS, single sign-on with MFA, and backups of \code{storage/} and \code{secrets/}.
+\end{itemize}
+
+% ------------------------------------------------------------------ sources
+\section*{Sources}
+{\small
+\begin{itemize}
+\item Ollama model library, qwen3.5 tags and sizes: \url{https://ollama.com/library/qwen3.5}
+\item Ollama, qwen3:4b-instruct-2507-q4\_K\_M (2.5\,GB): \url{https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M}
+\item Ollama, qwen3:30b-a3b-instruct-2507-q4\_K\_M (19\,GB): \url{https://ollama.com/library/qwen3:30b-a3b-instruct-2507-q4_K_M}
+\item Qwen3-4B-Instruct-2507 model card (benchmark table): \url{https://ollama.com/Jadio/Qwen3_4b_instruct_q4km}
+\item Qwen3.5 small models, Apache 2.0, Gated DeltaNet: \url{https://rits.shanghai.nyu.edu/ai/qwen-3-5-small-models-9b-parameters-that-beat-120b/}
+\item Qwen3.5, 201 languages, 262K context: \url{https://trilogyai.substack.com/p/deep-dive-qwen-35-brings-native-multimodality}
+\item Qwen3.5-4B model card: \url{https://huggingface.co/Qwen/Qwen3.5-4B}
+\item Local handwriting OCR with Qwen3-VL in Ollama: \url{https://www.autodidacts.io/usable-local-ai-handwriting-recognition}
+\item faster-whisper: \url{https://github.com/SYSTRAN/faster-whisper}
+\end{itemize}}
+
+\end{document}
